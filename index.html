@@ -3228,6 +3228,7 @@ async function renderOffline(exp, run, display, onTick, withVoice = true) {
     .map(codec => ({ kind: "v", codec, cfg: { codec, width: W, height: H, bitrate: vbr, bitrateMode: "variable", framerate: fps, ...(exp.hw ? { hardwareAcceleration: exp.hw } : {}), ...(codec.startsWith("avc") ? { avc: { format: "avc" } } : {}) } })));
   const ac0 = await pickCfg((isMp4 ? ["mp4a.40.2", "opus"] : ["opus"]).map(codec => ({ kind: "a", codec, cfg: { codec, sampleRate: SR, numberOfChannels: 2, bitrate: expAudioBr(exp) } })));
   if (!vc || !ac0) throw { code: "nooffline" };
+  if (IOS && isMp4 && !ac0.codec.startsWith("mp4a")) throw { code: "nooffline" };   // iPad/iPhone: tiếng Opus trong MP4 không phát được trên Ảnh/TikTok → dùng cách ghi của Safari (AAC)
   const aac = ac0.codec.startsWith("mp4a");
   const M = isMp4 ? Mp4Muxer : WebMMuxer;
   const sink = partSink();
@@ -3319,14 +3320,17 @@ function startEngine(opts) {
   }
   return startEngineRT(opts);
 }
+let GAC = null;   // AudioContext mở ngay lúc bấm (Safari chỉ cho phát/ghi tiếng khi tạo trong lúc chạm)
+function unlockAudio() { try { if (!GAC || GAC.state === "closed") GAC = new (window.AudioContext || window.webkitAudioContext)(); GAC.resume(); const b = GAC.createBuffer(1, 1, 22050), s = GAC.createBufferSource(); s.buffer = b; s.connect(GAC.destination); s.start(0); } catch {} }
 function startEngineRT({ canvas, record = false, from = 0, withVoice = true, exp = null, onTick, onEnd, onError }) {
   const E = ensureEdit(), tl = clipTimeline(E), D = editDuration(E);
   const { W, H } = record && exp ? expDims(exp.res) : dims(); canvas.width = W; canvas.height = H;
   const ctx = canvas.getContext("2d");
   const frame = document.createElement("canvas"); frame.width = W; frame.height = H; const fctx = frame.getContext("2d");
-  const ac = new (window.AudioContext || window.webkitAudioContext)(); ac.resume();
+  const shared = IOS && GAC && GAC.state !== "closed";
+  const ac = shared ? GAC : new (window.AudioContext || window.webkitAudioContext)(); ac.resume();
   const run = { stop: false, record, srcs: [], rec: null };
-  const stopAll = () => { run.stop = true; run.srcs.forEach(s => { try { s.stop(); } catch {} }); tl.forEach(release); setTimeout(() => { try { ac.close(); } catch {} }, 50); };
+  const stopAll = () => { run.stop = true; run.srcs.forEach(s => { try { s.stop(); } catch {} }); tl.forEach(release); if (!shared) setTimeout(() => { try { ac.close(); } catch {} }, 50); };
   run.cancel = () => { if (run.stop) return; if (run.rec && run.rec.state !== "inactive") { run.rec.onstop = null; run.rec.stop(); } stopAll(); onEnd?.(null, true); };
   (async () => {
     try {
@@ -3418,6 +3422,7 @@ function resultText(res) {
 function setOut(t, p) { $("#outStatus").textContent = t; if (p != null) $("#outProg").firstElementChild.style.width = Math.round(p * 100) + "%"; }
 function mainRun(record, exp = null) {
   if (RUN) return;
+  unlockAudio();
   stopWave(); if (typeof edPause === "function") edPause();
   const E = ensureEdit(); if (!E.clips.length) return;
   $("#btnPreview").disabled = $("#btnExport").disabled = true; $("#btnHalt").hidden = false;
