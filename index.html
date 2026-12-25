@@ -631,6 +631,19 @@ i.pf{cursor:default;padding:1px 8px}
 .tt-ana h4{margin:4px 0 0;font-size:13px;color:#D9CCFF}
 .tt-ana ul{margin:0;padding-left:18px}
 @media (max-width:640px){.tt-dl{grid-template-columns:1fr}}
+.sw{margin-top:10px;border:1px solid var(--line,#2a2a3a);border-radius:12px;padding:10px 12px}
+.sw summary{cursor:pointer;list-style:none}.sw summary::-webkit-details-marker{display:none}
+.sw[open] summary{margin-bottom:8px}
+.sw-opts{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.sw-opts label{display:flex;flex-direction:column;gap:3px;font-size:12px;flex:1;min-width:130px}
+.sw-res{margin-top:10px;display:flex;flex-direction:column;gap:8px}
+.sw-meta{font-size:12px;opacity:.8}
+.sw-part{border-left:3px solid #8b5cf6;padding:4px 10px}.sw-part.hook{border-color:#f43f5e}.sw-part.cta{border-color:#22c55e}
+.sw-part h5{margin:0 0 3px;font-size:12px;text-transform:none;opacity:.85}.sw-part p{margin:2px 0}.sw-part .sc{font-size:12px;opacity:.65}
+.sw-alt{display:flex;flex-wrap:wrap;gap:6px}.sw-alt button{font-size:12px}
+.gclip{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px;align-items:flex-start}.gclip canvas{width:135px;height:auto;border-radius:8px;background:#000}
+#genEnhBox .seg label{font-size:12px}
+.genveo{margin:8px 0}.genveo textarea{width:100%;min-height:90px;margin-top:6px}.genveo ol{margin:6px 0 0 18px;padding:0;font-size:12px}
+.swimgs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.swimgs img{width:56px;height:56px;object-fit:cover;border-radius:6px}
 </style>
 </head>
 <body>
@@ -653,6 +666,7 @@ i.pf{cursor:default;padding:1px 8px}
 <nav class="side" aria-label="Menu chính">
   <button class="nav on" type="button" id="modeAuto" title="Dựng video AI"><svg viewBox="0 0 24 24"><path d="M15 4V2M15 16v-2M8 9h2M20 9h2M17.8 11.8 19 13M17.8 6.2 19 5M3 21l9-9M12.2 6.2 11 5"/></svg><span>Dựng video AI</span></button>
   <button class="nav" type="button" id="modeEdit" title="Trình chỉnh sửa"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 15h20M7 15v5M12 15v5M17 15v5M10 8l4 2.5-4 2.5z"/></svg><span>Trình chỉnh sửa</span></button>
+  <button class="nav" type="button" id="navSw" title="Kịch bản AI"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/><path d="M15 20h5"/></svg><span>Kịch bản AI</span></button>
   <button class="nav" type="button" id="navVoice" title="Giọng đọc AI"><svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5"/></svg><span>Giọng đọc AI</span></button>
   <button class="nav" type="button" id="navSrc" title="Source"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg><span>Source</span></button>
   <button class="nav" type="button" id="navTT" title="Tìm video TikTok"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/><path d="M10 8.5v5l4-2.5z"/></svg><span>Tìm video TikTok</span></button>
@@ -1056,6 +1070,23 @@ function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).set
   </div>
 </dialog>
 
+<dialog id="swDlg" aria-labelledby="h-sw" class="wide">
+  <div class="dlg">
+    <div class="dlg-h"><h2 id="h-sw">✍ Kịch bản AI</h2><button class="iconbtn" id="swClose" type="button" aria-label="Đóng">✕</button></div>
+    <p class="hint">Dặn AI viết kịch bản bán hàng có hook và chia phần rõ ràng. Đọc lại, đổi hook nếu muốn, rồi đưa vào mục 1 hoặc cho tool làm video luôn.</p>
+
+        <div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:6px"><input id="swLink" class="inp" style="flex:1;min-width:220px" placeholder="Link sản phẩm TikTok Shop (không bắt buộc), vd https://vt.tiktok.com/…"><button class="btn sm" id="swLinkGo" type="button">Lấy thông tin sản phẩm</button></div>
+        <div id="swProd" class="hint small"></div>
+        <textarea id="swReq" class="inp" rows="4" placeholder="Viết như dặn người làm content, ví dụ: “Mắm cá rò Huế hũ 500g, giá 89k, freeship đơn từ 2 hũ. Khách là dân văn phòng xa quê nhớ món nhà. Giọng mộc, xưng mình. Nhấn: thơm, đậm vị, ăn với cơm nóng / rau luộc. Kêu gọi bấm giỏ hàng.”"></textarea>
+        <div class="sw-opts">
+          <label>Độ dài<select id="swLen" class="inp"><option value="15">~15 giây</option><option value="30">~30 giây</option><option value="45" selected>~45 giây</option><option value="60">~60 giây</option></select></label>
+          <label>Cấu trúc<select id="swStruct" class="inp"><option value="">AI tự chọn hợp nhất</option></select></label>
+          <label>Kiểu hook<select id="swHook" class="inp"><option value="">AI tự chọn hợp nhất</option></select></label>
+        </div>
+        <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn primary" id="swGo" type="button">✍ Viết kịch bản</button><span class="hint small" id="swSt" aria-live="polite"></span></div>
+        <div id="swOut"></div>
+        </div>
+</dialog>
 <dialog id="genDlg" aria-labelledby="h-gen" class="wide">
   <div class="dlg">
     <div class="dlg-h"><h2 id="h-gen">✨ Tạo cảnh quay bằng AI</h2><button class="iconbtn" id="genClose" type="button" aria-label="Đóng">✕</button></div>
@@ -1064,12 +1095,35 @@ function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).set
       <div class="seg" role="radiogroup" aria-label="Kiểu tạo">
         <label><input type="radio" name="genMode" value="i2v" checked>Ảnh sản phẩm → video</label>
         <label><input type="radio" name="genMode" value="t2v">Chỉ mô tả bằng chữ</label>
+        <label><input type="radio" name="genMode" value="v2v">Cảnh mình quay → cảnh y hệt</label>
+        <label><input type="radio" name="genMode" value="enh">Làm đẹp cảnh mình quay (giữ y nguyên)</label>
       </div>
       <div class="hint small" id="genModeNote"></div>
     </div>
     <div class="ex-row" id="genImgRow"><b>Ảnh khởi đầu</b>
       <div class="genimgs" id="genImgs"></div>
       <label class="drop small-drop"><input type="file" id="genImgIn" accept="image/*"><strong>+ Chọn ảnh khác</strong><span>JPG/PNG, cạnh ngắn trên 300px</span></label>
+    </div>
+    <div class="ex-row" id="genClipRow" hidden><b>Cảnh gốc của bạn</b>
+      <div class="genimgs" id="genClips"></div>
+      <label class="drop small-drop"><input type="file" id="genClipIn" accept="video/*"><strong>+ Chọn video khác</strong><span>Video bạn tự quay</span></label>
+      <div class="gclip" id="genClipBox" hidden>
+        <canvas id="genClipCv" width="270" height="480"></canvas>
+        <div style="flex:1;min-width:180px">
+          <label class="small">Lấy dáng tại giây <b id="genClipTl">0,0</b><input type="range" id="genClipT" min="0" max="1" step="0.1" value="0" style="width:100%"></label>
+          <p class="hint small">AI bắt đầu từ đúng khung hình này (cùng dáng, góc máy, bố cục, ánh sáng) rồi diễn tiếp chuyển động giống cảnh gốc. Kéo tới khung hình rõ nét, không bị nhoè.</p>
+          <div id="genVeoBox" class="genveo"><button class="btn sm" type="button" id="genVeoKit">🎬 Lấy ảnh + prompt để làm bằng Veo 3 (Flow / Gemini)</button> <button class="btn sm" type="button" id="genVeoAll">🎞 Cả video → bộ cảnh cho Veo 3</button><div id="genVeoOut"></div></div>
+          <label class="check small" id="genClipAutoL"><input type="checkbox" id="genClipAuto" checked> AI xem cảnh gốc và tự viết mô tả chuyển động (khi ô Mô tả cảnh để trống)</label>
+          <div id="genEnhBox" hidden>
+            <label class="small">Lấy đoạn dài <b id="genEnhLenL">5</b> giây (từ giây đã chọn)<input type="range" id="genEnhLen" min="3" max="10" step="0.5" value="5" style="width:100%"></label>
+            <div class="seg" role="radiogroup" aria-label="Kiểu làm đẹp" style="margin-top:6px">
+              <label><input type="radio" name="genEnh" value="sharp" checked>Nét hơn, giữ 100%</label>
+              <label><input type="radio" name="genEnh" value="pretty">Đẹp hơn xíu (ánh sáng, màu)</label>
+            </div>
+            <p class="hint small" id="genEnhNote"></p>
+          </div>
+        </div>
+      </div>
     </div>
     <div class="ex-row"><b>Mô tả cảnh</b>
       <textarea id="genPrompt" class="inp" style="min-height:96px" placeholder="Ví dụ: hũ kem dưỡng đặt trên bàn đá, ánh nắng sớm, giọt nước lăn trên nắp, máy quay tiến chậm vào sản phẩm"></textarea>
@@ -1145,6 +1199,7 @@ Kết cấu mỏng nhẹ, thấm nhanh, không gây bết dính.
 Hôm nay giảm ngay ba mươi phần trăm, chỉ còn một trăm chín mươi chín nghìn.
 Bấm vào giỏ hàng để đặt ngay nhé!</textarea>
       <p class="hint">Đoạn trên là <b>ví dụ</b>, hãy dán kịch bản của bạn. Mỗi câu (kết thúc bằng dấu chấm, chấm hỏi, chấm than hoặc xuống dòng) là một cảnh.</p>
+      <button class="btn sm" type="button" id="swOpen">✍ Nhờ AI viết kịch bản</button>
     </section>
 
     <section class="card" aria-labelledby="h-voice">
@@ -1157,7 +1212,7 @@ Bấm vào giỏ hàng để đặt ngay nhé!</textarea>
         <div class="field"><span>Giọng</span>
           <div class="row" style="flex-wrap:nowrap">
             <select id="mmVoice" class="inp" aria-label="Giọng MiniMax"><option value="">Mở Kết nối, dán key MiniMax rồi bấm Kiểm tra</option></select>
-            <button class="btn sm ghost" id="btnMMVoices" type="button" title="Tải lại danh sách giọng">↻</button>
+            <button class="btn sm ghost" id="btnMMVoices" type="button" title="Tải lại danh sách giọng">↻</button><button class="btn sm ghost" id="btnMMAddId" type="button" title="Dán Voice ID giọng bạn tạo trên MiniMax">+ ID</button>
           </div>
           <label class="check small"><input type="checkbox" id="mmAllVoices"> Hiện cả giọng nước ngoài (vẫn đọc được tiếng Việt)</label>
         </div>
@@ -1184,6 +1239,7 @@ Bấm vào giỏ hàng để đặt ngay nhé!</textarea>
               </select></div>
             <div class="sliders">
               <label class="sl">Tốc độ đọc<input type="range" id="mmSpeed" min="0.7" max="1.5" step="0.05" value="1.05"><span id="mmSpeedV"></span></label>
+              <label class="sl">Cách đọc<select id="mmJoin" class="inp"><option value="flow">Liền mạch cả bài (tự nhiên, không khựng)</option><option value="each">Từng câu riêng (kiểu cũ)</option></select></label>
               <label class="sl">Nghỉ giữa các câu<input type="range" id="mmGap" min="0" max="1" step="0.05" value="0.25"><span id="mmGapV"></span></label>
             </div>
             <div class="field"><span>Cảm xúc</span>
@@ -1631,9 +1687,15 @@ async function loadMMVoices(selectId) {
 }
 $("#mmVoice").addEventListener("change", () => { LS.set("dv_mmvoice", $("#mmVoice").value || null); refresh(); });
 $("#mmAllVoices").addEventListener("change", () => loadMMVoices().catch(e => { $("#mmStatus").textContent = e.message; }));
+$("#btnMMAddId").onclick = () => {
+  const id = (prompt("Dán Voice ID của giọng bạn tạo trên MiniMax (xem trong trang Voice của MiniMax):") || "").trim();
+  if (!id) return; if (!/^[\w.-]{3,80}$/.test(id)) { $("#mmStatus").textContent = "Voice ID chỉ gồm chữ không dấu, số, dấu gạch."; return; }
+  const mine = JSON.parse(LS.get("dv_mm_mine") || "[]"); if (!mine.includes(id)) mine.push(id); LS.set("dv_mm_mine", JSON.stringify(mine));
+  loadMMVoices(id).then(() => { $("#mmVoice").value = id; LS.set("dv_mmvoice", id); $("#mmStatus").textContent = "Đã thêm giọng " + id + ". Bấm Nghe thử để kiểm tra."; refresh(); }).catch(e => { $("#mmStatus").textContent = e.message; });
+};
 $("#btnMMVoices").onclick = () => loadMMVoices().then(refresh).catch(e => { $("#mmStatus").textContent = e.message; });
 [["mmSpeed", "×"], ["mmGap", " giây"]].forEach(([id, unit]) => { const r = $("#" + id), sv = LS.get("dv_" + id); if (sv) r.value = sv; const f = () => { $("#" + id + "V").textContent = (+r.value).toFixed(2) + unit; LS.set("dv_" + id, r.value); }; r.addEventListener("input", f); f(); });
-["mmModel", "mmEmotion"].forEach(id => { const sv = LS.get("dv_" + id); if (sv != null) $("#" + id).value = sv; $("#" + id).addEventListener("change", () => LS.set("dv_" + id, $("#" + id).value)); });
+["mmModel", "mmEmotion", "mmJoin"].forEach(id => { const sv = LS.get("dv_" + id); if (sv != null) $("#" + id).value = sv; $("#" + id).addEventListener("change", () => LS.set("dv_" + id, $("#" + id).value)); });
 function encodeWav(out, sr) {
   const dv = new DataView(new ArrayBuffer(44 + out.length * 2));
   const w = (o, str) => { for (let i = 0; i < str.length; i++) dv.setUint8(o + i, str.charCodeAt(i)); };
@@ -1666,6 +1728,67 @@ $("#btnMMTry").onclick = async () => {
   } catch (e) { st.textContent = e.message; }
   refresh();
 };
+/* ---- đọc liền mạch: gửi cả đoạn (nhiều câu) trong 1 lần, lấy mốc thời gian từng câu ---- */
+async function mmSpeakFlow(text) {
+  const vs = { voice_id: $("#mmVoice").value, speed: +$("#mmSpeed").value, vol: 1, pitch: 0 };
+  if ($("#mmEmotion").value) vs.emotion = $("#mmEmotion").value;
+  const j = await mm("/v1/t2a_v2", { method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ model: $("#mmModel").value, text, stream: false, language_boost: "Vietnamese", voice_setting: vs, audio_setting: { format: "mp3", sample_rate: 32000, bitrate: 128000, channel: 1 }, output_format: "hex", subtitle_enable: true, subtitle_type: "sentence" }) });
+  const hex = j?.data?.audio; if (!hex) throw new Error("MiniMax không trả về âm thanh. Thử lại.");
+  const ac = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 24000 });
+  let pcm; try { pcm = (await ac.decodeAudioData(hexToBytes(hex).buffer)).getChannelData(0).slice(); } finally { ac.close(); }
+  let sub = null; const u = j?.data?.subtitle_file;
+  if (u) { try { const r = await fetch(u); if (r.ok) { const x = await r.json(); sub = Array.isArray(x) ? x : (x.subtitles || x.data || null); } } catch {} }
+  return { pcm, sub };
+}
+function mmSilences(pcm, sr, minLen) {   // các đoạn lặng dài ≥ minLen giây
+  const win = Math.round(sr * 0.01), n = Math.floor(pcm.length / win), rms = new Float32Array(n);
+  let peak = 0; for (let i = 0; i < n; i++) { let s = 0; for (let k = 0; k < win; k++) { const v = pcm[i * win + k]; s += v * v; } rms[i] = Math.sqrt(s / win); peak = Math.max(peak, rms[i]); }
+  const th = Math.max(0.004, peak * 0.06), out = []; let st = -1;
+  for (let i = 0; i <= n; i++) { const q = i < n && rms[i] < th; if (q && st < 0) st = i; else if (!q && st >= 0) { if ((i - st) * 0.01 >= minLen) out.push([st * 0.01, i * 0.01]); st = -1; } }
+  return out;
+}
+function mmEdges(pcm, sr) { const s = mmSilences(pcm, sr, 0.005); let a = 0, b = pcm.length / sr; if (s.length && s[0][0] < 0.02) a = Math.max(0, s[0][1] - 0.04); if (s.length && Math.abs(s[s.length - 1][1] - b) < 0.02) b = Math.min(b, s[s.length - 1][0] + 0.06); return [a, b]; }
+function mmFade(p, sr) { const f = Math.min(Math.round(sr * 0.008), p.length >> 1); for (let i = 0; i < f; i++) { const g = i / f; p[i] *= g; p[p.length - 1 - i] *= g; } return p; }
+async function mmSynthFlow(sents, say) {
+  const sr = 24000, pause = Math.max(0.05, Math.min(2, +$("#mmGap").value || 0.25)), mk = ` <#${pause.toFixed(2)}#> `;
+  const chunks = []; let cur = [];
+  for (const s of sents) { if (cur.length && (cur.join(" ").length + s.length > 1400)) { chunks.push(cur); cur = []; } cur.push(s); }
+  if (cur.length) chunks.push(cur);
+  const res = new Array(chunks.length); let next = 0, done = 0;
+  say(`Đang đọc liền mạch ${sents.length} câu…`);
+  await Promise.all(Array.from({ length: Math.min(2, chunks.length) }, async () => { while (next < chunks.length) { const i = next++; let r;
+    for (let a = 0; ; a++) { try { r = await mmSpeakFlow(chunks[i].join(mk)); break; } catch (e) { if (a >= 3 || !/rate|limit|429|1002|1039|quá|busy|timeout|network|mạng/i.test(String(e?.message || e))) throw e; await sleep(1200 * (a + 1)); } }
+    res[i] = r; say(`Đã đọc ${++done} / ${chunks.length} đoạn…`); } }));
+  // mốc từng câu trong mỗi đoạn
+  const pieces = [];
+  chunks.forEach((ch, ci) => {
+    const { pcm, sub } = res[ci], D = pcm.length / sr, n = ch.length;
+    const marked = ch.join(mk), plain = ch.join(" ");
+    const offs = txt => { const o = []; let p = 0; ch.forEach((s, k) => { const b = txt.indexOf(s, p); o.push([b, b + s.length]); p = b + s.length; }); return o; };
+    let T = null;
+    if (Array.isArray(sub) && sub.length && sub.every(e => e && e.time_end != null)) {
+      const maxEnd = Math.max(...sub.map(e => +e.text_end || 0)), O = maxEnd > plain.length + 3 ? offs(marked) : offs(plain);
+      const at = (c, end) => { for (const e of sub) { const b = +e.text_begin, x = +e.text_end; if (c >= b && c <= x) { const f = x > b ? (c - b) / (x - b) : (end ? 1 : 0); return (+e.time_begin + (+e.time_end - +e.time_begin) * f) / 1000; } } return null; };
+      T = O.map(([b, e]) => [at(b, false), at(e, true)]);
+      if (T.some(([a, b]) => a == null || b == null || b <= a)) T = null;
+    }
+    if (!T) {   // không có phụ đề → dò khoảng lặng do dấu nghỉ tạo ra, chọn chỗ gần vị trí dự đoán theo số chữ
+      const sil = mmSilences(pcm, sr, Math.min(0.12, pause * 0.6)), [a0, b0] = mmEdges(pcm, sr), L = ch.reduce((x, s) => x + s.length, 0);
+      const cuts = []; let acc = 0, used = new Set();
+      for (let k = 0; k < n - 1; k++) { acc += ch[k].length; const want = a0 + (b0 - a0) * acc / L; let best = -1, bd = 1e9; sil.forEach((z, zi) => { if (used.has(zi)) return; const m = (z[0] + z[1]) / 2, d = Math.abs(m - want) - (z[1] - z[0]) * 0.5; if (m > (cuts.length ? cuts[cuts.length - 1][1] : a0) && d < bd) { bd = d; best = zi; } }); if (best < 0) { cuts.push([want, want]); } else { used.add(best); cuts.push(sil[best]); } }
+      T = ch.map((_, k) => [k ? cuts[k - 1][1] : a0, k < n - 1 ? cuts[k][0] : b0]);
+    }
+    const [ea, eb] = mmEdges(pcm, sr), a = Math.min(ea, T[0][0]), b = Math.max(eb, T[n - 1][1]);
+    pieces.push({ pcm: mmFade(pcm.slice(Math.round(a * sr), Math.round(Math.min(D, b) * sr)), sr), T: T.map(([x, y]) => [Math.max(0, x - a), Math.max(0, y - a)]) });
+  });
+  const lead = Math.round(0.15 * sr), gap = Math.round(pause * sr), tail = Math.round(0.4 * sr);
+  const total = lead + pieces.reduce((x, p) => x + p.pcm.length, 0) + gap * (pieces.length - 1) + tail;
+  const out = new Float32Array(total); let pos = lead; const t = [];
+  pieces.forEach((p, i) => { out.set(p.pcm, pos); p.T.forEach(([x, y]) => t.push([pos / sr + x, pos / sr + y])); pos += p.pcm.length + (i < pieces.length - 1 ? gap : 0); });
+  const d = new Date(), stamp = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}-${String(d.getHours()).padStart(2, "0")}${String(d.getMinutes()).padStart(2, "0")}`;
+  return { file: new File([encodeWav(out, sr)], `voice-minimax-${stamp}.wav`, { type: "audio/wav" }), texts: sents.slice(), t, D: total / sr };
+}
 async function mmSpeakRetry(text) {
   for (let a = 0; ; a++) {
     try { return await mmSpeak(text); }
@@ -1673,10 +1796,11 @@ async function mmSpeakRetry(text) {
   }
 }
 async function mmSynth(sents, say = () => {}) {   // đọc 3 câu cùng lúc cho nhanh
+    if (($("#mmJoin")?.value || "flow") === "flow" && sents.length > 1) { try { return await mmSynthFlow(sents, say); } catch (e) { if (/key|401|1004|2049|balance|số dư|insufficient|voice/i.test(String(e?.message || e))) throw e; say("Đọc liền mạch chưa được, chuyển sang đọc từng câu…"); } }
     const sr = 24000, lead = Math.round(0.15 * sr), gap = Math.round(+$("#mmGap").value * sr), tail = Math.round(0.4 * sr);
     const parts = new Array(sents.length); let next = 0, done = 0;
     say(`Đang đọc ${sents.length} câu…`);
-    await Promise.all(Array.from({ length: Math.min(3, sents.length) }, async () => { while (next < sents.length) { const i = next++; parts[i] = await mmSpeakRetry(sents[i]); say(`Đã đọc ${++done} / ${sents.length} câu…`); } }));
+    await Promise.all(Array.from({ length: Math.min(3, sents.length) }, async () => { while (next < sents.length) { const i = next++; const p = await mmSpeakRetry(sents[i]), [x, y] = mmEdges(p, sr); parts[i] = mmFade(p.slice(Math.round(x * sr), Math.round(y * sr)), sr); say(`Đã đọc ${++done} / ${sents.length} câu…`); } }));
     const total = lead + parts.reduce((a, p) => a + p.length, 0) + gap * (parts.length - 1) + tail;
     const out = new Float32Array(total); let pos = lead; const t = [];
     parts.forEach((p, i) => { out.set(p, pos); t.push([pos / sr, (pos + p.length) / sr]); pos += p.length + (i < parts.length - 1 ? gap : 0); });
@@ -3916,6 +4040,133 @@ async function aiPool(tasks, conc = 3) { const out = new Array(tasks.length); le
 const VN_STYLE = `Văn nói tiếng Việt tự nhiên như người thật quay TikTok, câu ngắn (thường dưới 15 chữ), mỗi câu một dòng. Câu đầu phải giữ chân người xem trong 2 giây đầu. Có hình ảnh cụ thể, tránh sáo rỗng ("sản phẩm tuyệt vời", "chất lượng hàng đầu"). Kết bằng lời kêu gọi rõ ràng.`;
 const FACT_RULE = `Giữ đúng thông tin sản phẩm, giá, ưu đãi, lời kêu gọi của bản gốc; KHÔNG bịa thêm công dụng, số liệu, cam kết hay ưu đãi không có trong bản gốc. Độ dài xấp xỉ bản gốc (lệch tối đa khoảng 30%).`;
 
+/* ---------- AI viết kịch bản theo yêu cầu (mục 1) ---------- */
+{
+  const fill = (sel, arr) => { const el = $(sel); if (el) arr.forEach(v => { const o = document.createElement("option"); o.value = o.textContent = v; el.appendChild(o); }); };
+  fill("#swStruct", STRUCTS); fill("#swHook", HOOKS);
+  try { const sv = JSON.parse(localStorage.getItem("dv_sw") || "{}"); if (sv.req) $("#swReq").value = sv.req; if (sv.len) $("#swLen").value = sv.len; if (sv.st != null) $("#swStruct").value = sv.st; if (sv.hk != null) $("#swHook").value = sv.hk; } catch {}
+  const save = () => { try { localStorage.setItem("dv_sw", JSON.stringify({ req: $("#swReq").value, len: $("#swLen").value, st: $("#swStruct").value, hk: $("#swHook").value })); } catch {} };
+  ["#swReq", "#swLen", "#swStruct", "#swHook"].forEach(k => $(k).addEventListener("change", save));
+  let SW = null;   // kịch bản AI vừa viết
+  let SWP = null;  // thông tin sản phẩm lấy từ link
+  const prodText = () => SWP ? `\nTHÔNG TIN SẢN PHẨM LẤY TỪ TRANG TIKTOK SHOP (dùng để biết tên, giá, ưu đãi, đặc điểm; bỏ qua chữ không liên quan như menu, gợi ý sản phẩm khác):\nTên: ${SWP.title || ""}\nMô tả: ${SWP.desc || ""}\nChữ trên trang: """${String(SWP.body || "").slice(0, 2500)}"""\n` : "";
+  $("#swLinkGo").onclick = async () => {
+    const url = $("#swLink").value.trim(), o = $("#swProd");
+    if (!/tiktok\.com\//i.test(url)) { o.textContent = "Dán link sản phẩm TikTok (tiktok.com hoặc vt.tiktok.com)."; return; }
+    if (!RELAY.on) { o.textContent = "Cần trạm KikiLogin đang chạy trên máy tính để đọc trang sản phẩm. Trên iPad: tự gõ tên, giá, ưu đãi vào ô yêu cầu bên dưới."; return; }
+    $("#swLinkGo").disabled = true; o.textContent = "Trạm đang mở trang sản phẩm bằng hồ sơ KikiLogin (khoảng 15 giây)…";
+    try {
+      const r = await relayJSON("/product", { url }, 90000);
+      if (!r?.ok) throw new Error(r?.err || "Không đọc được trang sản phẩm.");
+      SWP = r; o.innerHTML = `✓ <b>${esc(String(r.title || "").slice(0, 90))}</b> · ${r.images.length} ảnh sản phẩm<div class="swimgs">${r.images.map(u => `<img src="${u}" alt="">`).join("")}</div>`;
+      if (!$("#swReq").value.trim()) $("#swReq").value = "Sản phẩm: " + String(r.title || "").slice(0, 120) + "\nKhách hàng: \nGiọng điệu: ";
+    } catch (e) { o.textContent = e.message || String(e); }
+    $("#swLinkGo").disabled = false;
+  };
+  async function veoKit() {
+    const o = $("#swVeoOut"), b = $("#swVeo"); if (!SW) return;
+    if (!hasAI()) { o.innerHTML = `<p class="hint small">Cần key Claude hoặc DeepSeek ở mục Kết nối.</p>`; return; }
+    b.disabled = true; o.innerHTML = `<p class="hint small">AI đang chia kịch bản thành các cảnh cho Veo…</p>`;
+    try {
+      const nImg = SWP?.images?.length || 0;
+      const j = await aiJSON(`Bạn là đạo diễn video quảng cáo TikTok, chia kịch bản voice dưới đây thành các CẢNH để tạo bằng Google Veo 3.1 trong Flow (mỗi cảnh dài 4, 6 hoặc 8 giây; khổ dọc 9:16).
+KỊCH BẢN (theo phần):
+${(SW.phan || []).map(p => `[${p.ten}] ${(p.cau || []).join(" ")}${p.canh ? " (gợi ý cảnh: " + p.canh + ")" : ""}`).join("\n")}
+${prodText()}
+${nImg ? `Có ${nImg} ảnh sản phẩm thật (đánh số 1..${nImg}). Cảnh có sản phẩm xuất hiện rõ phải dùng chế độ "frames" với 1 ảnh sản phẩm làm khung đầu để Veo giữ đúng hình dáng, nhãn, màu. Cảnh phụ (người dùng, bối cảnh, cảm xúc) có thể dùng "text".` : `Không có ảnh sản phẩm: mọi cảnh dùng chế độ "text", mô tả sản phẩm chung chung, tránh chữ và logo.`}
+Yêu cầu:
+- Tổng thời lượng các cảnh xấp xỉ độ dài đọc kịch bản (khoảng ${Math.round(SW.phan.flatMap(p => p.cau || []).length * 2.7)} giây). Mỗi cảnh khớp với đoạn lời thoại tương ứng.
+- Prompt tiếng Anh 40-80 từ cho mỗi cảnh: chủ thể, hành động, bối cảnh Việt Nam đời thường, ánh sáng, góc máy, chuyển động máy quay. Không chữ trên hình, không logo khác, không lời thoại, không nhạc (giọng đọc ghép sau).
+- Cảnh 1 (hook) phải bắt mắt nhất.
+Chỉ trả JSON: {"canh":[{"so":1,"loi":"đoạn lời thoại của cảnh","giay":4,"che_do":"frames|text","anh":1,"prompt":"...","vi":"mô tả tiếng Việt 1 câu"}]}`, { think: true });
+      const C = Array.isArray(j?.canh) ? j.canh : []; if (!C.length) throw new Error("AI chưa chia được cảnh, bấm lại.");
+      const base = (SWP?.title || "san-pham").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/gi, "d").replace(/[^\w]+/g, "-").slice(0, 24).replace(/^-|-$/g, "") || "san-pham";
+      if (nImg) for (let i = 0; i < nImg; i++) { const r = await fetch(SWP.images[i]); downloadBlob(`${base}_anh-sp-${i + 1}.jpg`, await r.blob()); await sleep(350); }
+      const txt = `BỘ CẢNH CHO VEO 3 – ${SWP?.title || "video"}\nKịch bản: ${SW.cau_truc || ""} · hook: ${SW.kieu_hook || ""}\n\n` + C.map(c => `CẢNH ${c.so} · ${c.giay}s · ${c.che_do === "frames" && nImg ? "Frames to Video, khung đầu = " + base + "_anh-sp-" + (c.anh || 1) + ".jpg" : "Text to Video"}\nLời: ${c.loi || ""}\n${c.vi ? "Nội dung: " + c.vi + "\n" : ""}Prompt: ${c.prompt}\n`).join("\n");
+      downloadBlob(`${base}_canh-veo.txt`, new Blob([txt], { type: "text/plain;charset=utf-8" }));
+      const tot = C.reduce((a, c) => a + (+c.giay || 0), 0);
+      o.innerHTML = `<p class="hint small"><b>${C.length} cảnh, tổng ${tot} giây.</b> Đã tải ${nImg ? nImg + " ảnh sản phẩm và " : ""}file <b>${esc(base)}_canh-veo.txt</b> về Tải xuống.</p>
+        ${C.map(c => `<div class="sw-part"><h5>Cảnh ${c.so} · ${c.giay}s · ${c.che_do === "frames" && nImg ? "Frames to Video (ảnh sp " + (c.anh || 1) + ")" : "Text to Video"}</h5><p class="sc">🗣 ${esc(c.loi || "")}</p><p style="font-size:12px">${esc(c.prompt || "")}</p><button class="btn sm" type="button" data-swcp="${c.so}">Copy prompt cảnh ${c.so}</button></div>`).join("")}
+        <ol style="font-size:12px;margin:6px 0 0 18px"><li>Mở <b>Flow</b>, mẫu <b>Veo 3.1 Quality</b>, khổ 9:16. Cảnh ghi “Frames to Video”: thả ảnh sản phẩm tương ứng vào khung đầu. Cảnh “Text to Video”: chỉ dán prompt.</li><li>Tải các clip về, thả vào Source theo thứ tự cảnh. Kịch bản đã ở mục 1: bấm “Tạo voice từ kịch bản”, rồi “AI xem source và ghép cảnh”, rồi xuất video.</li></ol>`;
+      o.querySelectorAll("[data-swcp]").forEach(x => x.onclick = () => { const c = C.find(y => String(y.so) === x.dataset.swcp); navigator.clipboard?.writeText(c.prompt).then(() => x.textContent = "Đã copy ✓"); });
+      use();
+    } catch (e) { o.innerHTML = `<p class="hint small">${esc(e?.message && !e.code ? e.message : aiErr(e))}</p>`; }
+    b.disabled = false;
+  }
+  const lines = j => (j.phan || []).flatMap(p => (p.cau || []).map(c => String(c).trim()).filter(Boolean));
+  function render() {
+    const o = $("#swOut"); if (!SW) { o.innerHTML = ""; return; }
+    const n = lines(SW).length;
+    o.innerHTML = `<div class="sw-res">
+      <div class="sw-meta">Cấu trúc: <b>${esc(SW.cau_truc || "")}</b> · Hook: <b>${esc(SW.kieu_hook || "")}</b> · ${n} câu ≈ ${Math.round(n * 2.7)} giây</div>
+      ${(SW.phan || []).map((p, k) => `<div class="sw-part ${k === 0 ? "hook" : k === SW.phan.length - 1 ? "cta" : ""}"><h5>${esc(p.ten || "")}</h5>${(p.cau || []).map(c => `<p>${esc(c)}</p>`).join("")}${p.canh ? `<div class="sc">🎬 Cảnh nên dùng: ${esc(p.canh)}</div>` : ""}</div>`).join("")}
+      ${(SW.hook_khac || []).length ? `<div><div class="sw-meta">Hook khác (bấm để thay câu mở đầu):</div><div class="sw-alt">${SW.hook_khac.map((h, i) => `<button class="btn sm" type="button" data-swalt="${i}">${esc(h)}</button>`).join("")}</div></div>` : ""}
+      <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn" id="swUse" type="button">Dùng kịch bản này</button><button class="btn primary" id="swAuto" type="button">🚀 Dùng và làm video luôn</button><button class="btn" id="swVeo" type="button">🎬 Tạo bộ cảnh cho Veo 3</button><button class="btn" id="swAgain" type="button">↻ Viết bản khác</button></div>
+      <div id="swVeoOut"></div>
+      <div class="hint small">“Làm video luôn” = tự tạo giọng MiniMax → AI ghép cảnh từ source của bạn → xuất video (theo cài đặt xuất lần trước). Cần chọn sẵn giọng ở mục 2 và thả source ở mục 3.</div>
+    </div>`;
+    o.querySelectorAll("[data-swalt]").forEach(b => b.onclick = () => { const i = +b.dataset.swalt, cur = SW.phan[0].cau; const old = cur[0]; cur[0] = SW.hook_khac[i]; SW.hook_khac[i] = old; render(); });
+    $("#swUse").onclick = () => { if (use()) $("#swDlg").close(); };
+    $("#swAgain").onclick = () => write(true);
+    $("#swAuto").onclick = () => auto();
+    $("#swVeo").onclick = () => veoKit();
+  }
+  function use() {
+    const t = lines(SW).join("\n"); if (!t) return false;
+    $("#script").value = t; LS.set("dv_script", t); onScript(); refresh();
+    $("#swSt").textContent = "Đã đưa kịch bản vào mục 1."; return true;
+  }
+  async function write(again) {
+    const req = $("#swReq").value.trim(), st = $("#swSt");
+    if (!req && !SWP) { st.textContent = "Dán link sản phẩm hoặc viết yêu cầu trước: sản phẩm, giá, ưu đãi, khách hàng, giọng điệu…"; return; }
+    if (!hasAI()) { st.textContent = "Cần key Claude hoặc DeepSeek ở mục Kết nối."; return; }
+    save(); const sec = +$("#swLen").value || 30, nC = Math.max(4, Math.round(sec / 2.7));
+    $("#swGo").disabled = true; st.textContent = "AI đang viết kịch bản…";
+    try {
+      const j = await aiJSON(`Bạn là người viết kịch bản video bán hàng TikTok tiếng Việt, chuyên giữ chân người xem và ra đơn.
+YÊU CẦU CỦA CHỦ SHOP:
+"""${req}"""${prodText()}
+Viết MỘT kịch bản voice dài khoảng ${sec} giây, khoảng ${nC} câu (mỗi câu đọc 2–3 giây, một câu = một cảnh).
+Cấu trúc: ${$("#swStruct").value || "tự chọn cấu trúc hợp nhất với sản phẩm và khách (gợi ý: " + STRUCTS.join("; ") + ")"}.
+Kiểu hook: ${$("#swHook").value || "tự chọn kiểu hợp nhất (gợi ý: " + HOOKS.join("; ") + ")"}.
+Quy tắc:
+- ${VN_STYLE}
+- Chia kịch bản thành các PHẦN theo cấu trúc đã chọn. Phần đầu luôn là "Hook" (1–2 câu, 2 giây đầu phải khiến người ta dừng lướt; không mở đầu bằng "Bạn có biết", "Xin chào", "Hôm nay"). Phần cuối luôn là "Kêu gọi" (rõ hành động: bấm giỏ hàng / đặt ngay / ưu đãi).
+- Mỗi phần ghi "canh": cảnh quay nên dùng cho phần đó, mô tả cụ thể để ghép từ source của shop (cận sản phẩm, đang dùng, đóng gói, trước/sau…).
+- Chỉ dùng thông tin có trong yêu cầu và thông tin sản phẩm ở trên. KHÔNG bịa công dụng, số liệu, cam kết, chứng nhận, ưu đãi hay giá không có trong yêu cầu; không nói quá (chữa bệnh, cam kết 100%…), vì TikTok gỡ video quảng cáo sai sự thật.
+- Viết số bằng chữ để giọng AI đọc đúng (89k → tám mươi chín nghìn).
+- Thêm 3 câu hook thay thế, mỗi câu một kiểu khác.
+${again && SW ? `- Bản này phải KHÁC hẳn bản trước (hook, góc kể, câu chữ). Bản trước mở đầu: "${esc((SW.phan?.[0]?.cau || [""])[0])}".` : ""}
+Chỉ trả JSON: {"cau_truc":"tên cấu trúc","kieu_hook":"kiểu hook","phan":[{"ten":"Hook","cau":["câu 1","câu 2"],"canh":"..."},{"ten":"...","cau":["..."],"canh":"..."},{"ten":"Kêu gọi","cau":["..."],"canh":"..."}],"hook_khac":["...","...","..."]}`, { think: true });
+      if (!j || !Array.isArray(j.phan) || !lines(j).length) throw new Error("AI trả về kịch bản rỗng, bấm viết lại.");
+      SW = j; render(); st.textContent = "Xong. Đọc lại, bấm hook khác nếu muốn, rồi dùng.";
+    } catch (e) { st.textContent = e?.message && !e.code ? e.message : aiErr(e); }
+    finally { $("#swGo").disabled = false; }
+  }
+  async function auto() {
+    const st = $("#swSt");
+    if (!use()) return;
+    $("#swDlg").close(); const say = t => { st.textContent = t; setMatchStatus(t, null); };
+    try {
+      const sents = splitScript($("#script").value);
+      say("1/3 Đang tạo giọng đọc…");
+      await mmVoiceFor(sents, t => say("1/3 " + t)); refresh();
+      if (!getSegments().length) throw new Error("Chưa tạo được giọng đọc. Kiểm tra key MiniMax và giọng đã chọn ở mục 2.");
+      say("2/3 AI đang xem source và ghép cảnh…");
+      const hint = (SW.phan || []).map(p => `${p.ten}: ${p.canh || ""}`).filter(x => x.length > 4).join("; ");
+      await runMatch({ visual: hint, open: new Set(), usage: new Map() });
+      if (!S.plan.length || !S.plan.some(p => p.shots && p.shots.length)) throw new Error("Chưa ghép được cảnh. Thả source vào mục 3 rồi bấm lại.");
+      if (RUN) throw new Error("Đang có video khác đang xuất/phát, đợi xong rồi bấm lại.");
+      mainRun(true, { ...EXP });
+      say("3/3 Đang xuất video, xem tiến độ ở mục 5 (giữ cửa sổ này mở). Xuất xong video nằm ở mục 5 và Kho video.");
+    } catch (e) { say(e?.message || String(e)); }
+  }
+  $("#swGo").onclick = () => write(false);
+  const swDlg = $("#swDlg");
+  $("#navSw").onclick = $("#swOpen").onclick = () => { swDlg.showModal(); if (!$("#swReq").value) $("#swReq").focus(); };
+  $("#swClose").onclick = () => swDlg.close();
+}
+
 $("#btVariants").onclick = async () => {
   const st = $("#btVarSt"), base = (BT.items.find(x => x.text.trim())?.text || $("#script").value).trim(), n = clamp(Math.round(+$("#btVarN").value || 5), 1, 30);
   const mode = $("#btVarMode")?.value || "diverse";
@@ -5481,10 +5732,23 @@ function genOpts() {
   fill($("#genRes"), M.res, v => v.toLowerCase() === "1080p" ? v + " · nét" : v.toLowerCase() === "720p" ? v + " · tiết kiệm" : v, M.res.includes("1080p") && M.prov === "fal" && M.res.length > 1 ? "720p" : M.res[0]);
   const fmtNow = getRadio("fmt") || "9:16";
   if (M.ar) { [...$("#genAr").options].forEach(o => o.disabled = !M.ar.includes(o.value)); if ($("#genAr").selectedOptions[0]?.disabled || !$("#genAr").dataset.touched) $("#genAr").value = M.ar.includes(fmtNow) ? fmtNow : M.ar[0]; }
-  $("#genArRow").hidden = mode === "i2v" || !M.ar;
+  $("#genArRow").hidden = mode !== "t2v" || !M.ar;
   $("#genImgRow").hidden = mode !== "i2v";
+  $("#genClipRow").hidden = mode !== "v2v" && mode !== "enh"; if (mode === "v2v" || mode === "enh") genClips();
+  const enh = mode === "enh"; $("#genEnhBox").hidden = !enh; $("#genClipAutoL").hidden = enh; $("#genVeoBox").hidden = enh;
+  ["genModel", "genCam", "genDur", "genRes"].forEach(id => { const r = $("#" + id).closest(".ex-row"); if (r) r.hidden = enh; });
+  $("#genImprove").closest(".ex-row").querySelector("b").textContent = enh ? "Muốn chỉnh thêm gì (không bắt buộc)" : "Mô tả cảnh";
+  if (enh) {
+    const E = ENH[radioVal("genEnh") || "sharp"], L = +$("#genEnhLen").value; $("#genEnhLenL").textContent = String(L).replace(".", ",");
+    const cv = $("#genClipCv"), short = Math.min(cv.width, cv.height) || 1080;
+    const cost = E.price(L, Math.max(cv.width, cv.height) * (short < 1080 ? 2 : 1));
+    $("#genEnhNote").textContent = E.note;
+    $("#genSum").innerHTML = `${E.name} · đoạn ${String(L).replace(".", ",")} giây. Giá tham khảo: khoảng <b>${cost.toFixed(2)} USD</b> (khoảng ${(Math.round(cost * 26) * 1000).toLocaleString("vi-VN")} đ), trừ vào tiền nạp fal.ai.${falKey() ? "" : " <b>Chưa có key fal.ai:</b> bấm Kết nối để dán key."}`;
+    $("#genModeNote").textContent = "Giữ y nguyên cảnh bạn quay (cùng chuyển động, cùng khung hình), chỉ làm đẹp hơn để dựng phim.";
+    return;
+  }
   $("#genModelNote").textContent = M.note;
-  $("#genModeNote").textContent = mode === "i2v" ? "Nên dùng cho video bán hàng: sản phẩm giữ đúng hình dáng trong ảnh, khổ video theo khổ ảnh. Ảnh dọc ra video dọc."
+  $("#genModeNote").textContent = mode === "v2v" ? "Dùng khi cần thêm cảnh y hệt cảnh bạn đã quay (cùng dáng, góc máy, ánh sáng) để dựng nối cho liền. Khổ video theo khổ cảnh gốc." : mode === "i2v" ? "Nên dùng cho video bán hàng: sản phẩm giữ đúng hình dáng trong ảnh, khổ video theo khổ ảnh. Ảnh dọc ra video dọc."
     : "AI tự nghĩ ra toàn bộ hình ảnh, nên sản phẩm sẽ không giống hàng thật. Hợp với cảnh phụ: không gian, người dùng, thiên nhiên.";
   const dur = +$("#genDur").value, res = $("#genRes").value, cost = M.price(res, dur) * dur;
   const needKey = M.prov === "fal" ? (falKey() ? "" : " <b>Chưa có key fal.ai:</b> bấm Kết nối để dán key.") : (mmKey() ? "" : " <b>Chưa có key MiniMax.</b>");
@@ -5497,7 +5761,163 @@ function genImgs() {
 }
 $("#genImgs").onclick = e => { const b = e.target.closest("button"); if (!b) return; const x = S.sources.find(s => s.id === b.dataset.id); if (!x) return; GEN.img = x.file; GEN.imgName = x.id; genImgs(); };
 $("#genImgIn").onchange = e => { const f = e.target.files[0]; if (!f) return; addSources([f]); GEN.img = f; GEN.imgName = ""; const t = setInterval(() => { const x = S.sources.find(s => s.file === f); if (x && x.status !== "wait" && x.status !== "load") { clearInterval(t); GEN.imgName = x.id; genImgs(); } }, 400); e.target.value = ""; };
-function openGen() { genImgs(); genOpts(); $("#genSt").textContent = ""; genDlg.showModal(); }
+GEN.clip = null; GEN.clipT = 0;
+function genClips() {
+  const vids = S.sources.filter(x => x.type === "video" && x.status === "ready");
+  if (!GEN.clip && vids[0]) { GEN.clip = vids[0]; GEN.clipT = 0; }
+  $("#genClips").innerHTML = vids.map(x => `<button type="button" data-id="${esc(x.id)}" title="${esc(x.name)}" style="background-image:url('${x.frames?.[0]?.url || ""}')" class="${GEN.clip?.id === x.id ? "on" : ""}"></button>`).join("") || `<span class="hint small">Chưa có video trong Source. Chọn video bạn quay ở nút bên cạnh.</span>`;
+  $("#genClipBox").hidden = !GEN.clip;
+  if (GEN.clip) { const r = $("#genClipT"); r.max = Math.max(0.1, (GEN.clip.duration || 1) - 0.1).toFixed(1); r.value = GEN.clipT; genClipDraw(); }
+}
+let genVid = null;
+function genGrab(src, t) {   // lấy 1 khung hình của video nguồn tại giây t → canvas
+  return new Promise((res, rej) => {
+    if (!genVid) { genVid = document.createElement("video"); genVid.muted = true; genVid.playsInline = true; genVid.preload = "auto"; }
+    const v = genVid, go = () => { const done = () => { v.removeEventListener("seeked", done); const k = Math.min(1, 1920 / Math.max(v.videoWidth, v.videoHeight)); const c = document.createElement("canvas"); c.width = Math.round(v.videoWidth * k); c.height = Math.round(v.videoHeight * k); c.getContext("2d").drawImage(v, 0, 0, c.width, c.height); res(c); }; v.addEventListener("seeked", done); v.currentTime = Math.min(Math.max(0, t), Math.max(0, (v.duration || 1) - 0.05)); };
+    if (v.dataset.src !== src.url) { v.dataset.src = src.url; v.src = src.url; v.addEventListener("loadeddata", go, { once: true }); v.addEventListener("error", () => rej(new Error("Không đọc được video này.")), { once: true }); if (IOS) v.load(); }
+    else go();
+  });
+}
+async function genClipDraw() {
+  if (!GEN.clip) return; $("#genClipTl").textContent = (+GEN.clipT).toFixed(1).replace(".", ",");
+  try { const c = await genGrab(GEN.clip, +GEN.clipT); const cv = $("#genClipCv"); cv.width = c.width; cv.height = c.height; cv.getContext("2d").drawImage(c, 0, 0); } catch {}
+}
+$("#genClips").onclick = e => { const b = e.target.closest("button"); if (!b) return; const x = S.sources.find(s => s.id === b.dataset.id); if (!x) return; GEN.clip = x; GEN.clipT = 0; genClips(); };
+$("#genClipT").oninput = e => { GEN.clipT = +e.target.value; clearTimeout(genClipDraw._t); genClipDraw._t = setTimeout(genClipDraw, 120); };
+$("#genClipIn").onchange = e => { const f = e.target.files[0]; if (!f) return; addSources([f]); const t = setInterval(() => { const x = S.sources.find(s => s.file === f); if (x?.status === "ready") { clearInterval(t); GEN.clip = x; GEN.clipT = 0; genClips(); } else if (!x || x.status === "err") clearInterval(t); }, 500); e.target.value = ""; };
+const cvBlob = c => new Promise(r => c.toBlob(b => r(b), "image/jpeg", 0.9));
+/* cắt đúng đoạn của video gốc (giải mã → mã hoá lại chất lượng cao, giữ nguyên độ phân giải) để gửi đi làm đẹp */
+async function trimClip(src, t0, len, say = () => {}) {
+  const d = await demuxSrc(src);
+  if (!d || typeof VideoEncoder === "undefined") throw new Error("Trình duyệt này không cắt được video (cần Cốc Cốc / Chrome bản mới, video MP4 hoặc MOV).");
+  const S0 = d.samples, t1 = t0 + len;
+  let k = 0; for (let i = 0; i < S0.length; i++) if (S0[i].key && S0[i].t <= t0 + 1e-3) k = i;
+  let e = S0.length; for (let i = k + 1; i < S0.length; i++) if (S0[i].key && S0[i].t >= t1) { e = i; break; }
+  const fps = Math.min(60, Math.max(24, Math.round(1 / (S0.slice(k, k + 30).reduce((a, x) => a + x.dur, 0) / Math.min(30, S0.length - k) || 1 / 30))));
+  const swap = d.rot === 90 || d.rot === 270, W0 = d.cfg.codedWidth, H0 = d.cfg.codedHeight;
+  const W = (swap ? H0 : W0) & ~1, H = (swap ? W0 : H0) & ~1;
+  const vc = await pickCfg(["avc1.640034", "avc1.640033", "avc1.64002a", "avc1.640028", "avc1.4d0028"].map(c => ({ kind: "v", cfg: { codec: c, width: W, height: H, bitrate: Math.round(Math.min(40e6, W * H * fps * 0.25)), framerate: fps } })));
+  if (!vc) throw new Error("Máy không mã hoá được video cỡ " + W + "×" + H + ".");
+  const target = new Mp4Muxer.ArrayBufferTarget();
+  const muxer = new Mp4Muxer.Muxer({ target, video: { codec: "avc", width: W, height: H, frameRate: fps }, fastStart: "in-memory", firstTimestampBehavior: "offset" });
+  let err = null, n = 0;
+  const enc = new VideoEncoder({ output: (c, m) => muxer.addVideoChunk(c, m), error: x => err = x }); enc.configure(vc.cfg);
+  const cv = document.createElement("canvas"); cv.width = W; cv.height = H; const cx = cv.getContext("2d");
+  const dec = new VideoDecoder({ error: x => err = x, output: f => {
+    const ts = f.timestamp / 1e6;
+    if (ts >= t0 - 1e-3 && ts < t1 - 1e-3) {
+      cx.save(); cx.translate(W / 2, H / 2); cx.rotate(d.rot * Math.PI / 180); cx.drawImage(f, -f.displayWidth / 2, -f.displayHeight / 2, f.displayWidth, f.displayHeight); cx.restore();
+      const vf = new VideoFrame(cv, { timestamp: Math.round((ts - t0) * 1e6), duration: Math.round(1e6 / fps) });
+      enc.encode(vf, { keyFrame: n % (fps * 2) === 0 }); vf.close(); n++;
+    }
+    f.close();
+  } });
+  dec.configure(d.cfg);
+  for (let i = k; i < e; i++) {
+    if (err) throw err;
+    const x = S0[i], data = new Uint8Array(await d.read(x.off, x.size));
+    dec.decode(new EncodedVideoChunk({ type: x.key ? "key" : "delta", timestamp: Math.round(x.t * 1e6), duration: Math.round(x.dur * 1e6), data }));
+    while (dec.decodeQueueSize > 20 || enc.encodeQueueSize > 20) await sleep(10);
+    if (i % 15 === 0) say(`Đang cắt đoạn video… ${Math.round((i - k) / Math.max(1, e - k) * 100)}%`);
+  }
+  await dec.flush(); await enc.flush(); dec.close(); enc.close(); d.drop?.();
+  if (err) throw err; if (!n) throw new Error("Không lấy được khung hình nào trong đoạn đã chọn.");
+  muxer.finalize();
+  return { blob: new Blob([target.buffer], { type: "video/mp4" }), w: W, h: H, fps, dur: n / fps };
+}
+async function falUpload(blob, name, say = () => {}) {   // đưa file lên kho tạm của fal.ai để mẫu AI đọc được
+  say("Đang tải đoạn video lên fal.ai…");
+  const r = await fal("https://rest.alpha.fal.ai/storage/upload/initiate?storage_type=fal-cdn-v3", { method: "POST", body: JSON.stringify({ content_type: blob.type || "video/mp4", file_name: name }) });
+  if (!r?.upload_url || !r?.file_url) throw new Error("fal.ai không trả về chỗ tải file lên.");
+  const up = await fetch(r.upload_url, { method: "PUT", headers: { "Content-Type": blob.type || "video/mp4" }, body: blob }).catch(() => null);
+  if (!up || !up.ok) throw new Error("Tải video lên fal.ai không thành công (" + (up ? up.status : "mất mạng") + ").");
+  return r.file_url;
+}
+
+$("#genVeoKit").onclick = async () => {
+  const o = $("#genVeoOut"), b = $("#genVeoKit"); if (!GEN.clip) { o.innerHTML = `<p class="hint small">Chọn cảnh gốc trước.</p>`; return; }
+  const t0 = +GEN.clipT, span = Math.min(8, Math.max(1, (GEN.clip.duration || 8) - t0));
+  b.disabled = true; o.innerHTML = `<p class="hint small">Đang lấy khung hình…</p>`;
+  try {
+    const base = (GEN.clip.name || "canh").replace(/\.[^.]+$/, "").replace(/[^\w-]+/g, "_").slice(0, 30);
+    const f1 = await cvBlob(await genGrab(GEN.clip, t0)), f2 = await cvBlob(await genGrab(GEN.clip, t0 + span - 0.05));
+    downloadBlob(`${base}_khung-dau.jpg`, f1); setTimeout(() => downloadBlob(`${base}_khung-cuoi.jpg`, f2), 600);
+    let prompt = "Recreate this exact shot: keep the same framing, camera distance, subject, pose, lighting and colors as the first frame; continue the same natural movement smoothly to match the last frame; no new objects, no text, no music.";
+    if (hasAI()) { o.innerHTML = `<p class="hint small">AI đang xem cảnh gốc để viết prompt…</p>`; try { const j = await genClipPrompt(span); if (j?.prompt) prompt = String(j.prompt).trim().replace(/\.+$/, "") + ". Same camera behavior as the original" + (j.cam ? " (" + j.cam + ")" : "") + ". No text, no music."; } catch {} }
+    o.innerHTML = `<textarea class="inp" id="genVeoP" readonly>${esc(prompt)}</textarea>
+      <div class="row" style="gap:8px"><button class="btn sm" type="button" id="genVeoCopy">Copy prompt</button><span class="hint small">Đã tải 2 ảnh: khung đầu (giây ${t0.toFixed(1).replace(".", ",")}) và khung cuối (giây ${(t0 + span).toFixed(1).replace(".", ",")}) về thư mục Tải xuống.</span></div>
+      <ol><li>Mở <b>Flow</b> (labs.google/flow) bằng tài khoản Google AI Ultra, tạo dự án, chọn <b>Frames to Video</b> (Khung hình → video), mẫu <b>Veo 3.1 Quality</b>.</li>
+      <li>Thả ảnh <b>khung-dau</b> vào ô khung đầu, ảnh <b>khung-cuoi</b> vào ô khung cuối.</li>
+      <li>Dán prompt vừa copy, chọn khổ dọc 9:16, bấm tạo. Tải video về rồi thả vào Source của tool để dựng.</li></ol>`;
+    $("#genVeoCopy").onclick = () => { navigator.clipboard?.writeText(prompt).then(() => $("#genVeoCopy").textContent = "Đã copy ✓", () => { $("#genVeoP").select(); }); };
+  } catch (e) { o.innerHTML = `<p class="hint small">${esc(e.message || String(e))}</p>`; }
+  b.disabled = false;
+};
+
+async function scenePrompt(src, t0, span) {
+  const shots = []; for (const k of [0, 0.5, 1]) shots.push(await cvBlob(await genGrab(src, t0 + Math.max(0.05, span * k - (k === 1 ? 0.1 : 0)))));
+  const j = await aiJSON(`Bạn viết prompt cho Veo 3.1 (Frames to Video: có khung đầu và khung cuối). 3 ảnh đính kèm là khung đầu, giữa, cuối của MỘT cảnh do người dùng tự quay, dài ${span.toFixed(1)} giây.
+Video mới phải giống cảnh gốc: giữ góc máy, bố cục, người/vật, tư thế, ánh sáng, màu; chuyển động giống cảnh gốc (cái gì di chuyển, hướng, tốc độ, máy quay đứng yên hay di chuyển).
+Viết 1 prompt tiếng Anh 40-70 từ. Không chữ trên hình, không nhạc, không thêm vật mới.
+Chỉ trả JSON: {"prompt":"...","vi":"tóm tắt tiếng Việt 1 câu"}`, { images: shots });
+  return j;
+}
+async function sceneCuts(src, say) {   // dò chỗ chuyển cảnh bằng cách so khung hình thu nhỏ mỗi 0,25 giây
+  const D = src.duration || 0, step = 0.25, cuts = [0], c = document.createElement("canvas"); c.width = c.height = 24; const cx = c.getContext("2d", { willReadFrequently: true });
+  let prev = null;
+  for (let t = 0; t < D - 0.1; t += step) {
+    const f = await genGrab(src, t); cx.drawImage(f, 0, 0, 24, 24); const d = cx.getImageData(0, 0, 24, 24).data, lum = new Float32Array(576);
+    for (let i = 0; i < 576; i++) lum[i] = d[i * 4] * 0.3 + d[i * 4 + 1] * 0.59 + d[i * 4 + 2] * 0.11;
+    if (prev) { let s = 0; for (let i = 0; i < 576; i++) s += Math.abs(lum[i] - prev[i]); if (s / 576 > 26 && t - cuts[cuts.length - 1] >= 1) cuts.push(t); }
+    prev = lum; if (Math.round(t / step) % 8 === 0) say(`Đang tìm chỗ chuyển cảnh… ${Math.round(t / D * 100)}%`);
+  }
+  const segs = []; cuts.push(D);
+  for (let i = 0; i < cuts.length - 1; i++) { const a = cuts[i], b = cuts[i + 1], n = Math.ceil((b - a) / 8); for (let k = 0; k < n; k++) segs.push([a + (b - a) * k / n, a + (b - a) * (k + 1) / n]); }
+  return segs.filter(([a, b]) => b - a >= 0.8);
+}
+$("#genVeoAll").onclick = async () => {
+  const o = $("#genVeoOut"), b = $("#genVeoAll"), src = GEN.clip; if (!src) { o.innerHTML = `<p class="hint small">Chọn video gốc trước.</p>`; return; }
+  b.disabled = true; const say = t => o.innerHTML = `<p class="hint small">${esc(t)}</p>`;
+  try {
+    let segs = await sceneCuts(src, say);
+    if (segs.length > 15) { segs = segs.slice(0, 15); }
+    const base = (src.name || "video").replace(/\.[^.]+$/, "").replace(/[^\w-]+/g, "_").slice(0, 24), out = [];
+    for (let i = 0; i < segs.length; i++) {
+      const [a, e] = segs[i], span = e - a, nn = String(i + 1).padStart(2, "0");
+      say(`Cảnh ${i + 1}/${segs.length}: lấy khung hình${hasAI() ? " và viết prompt" : ""}…`);
+      const f1 = await cvBlob(await genGrab(src, a + 0.05)), f2 = await cvBlob(await genGrab(src, e - 0.1));
+      downloadBlob(`${base}_canh${nn}_dau.jpg`, f1); await sleep(400); downloadBlob(`${base}_canh${nn}_cuoi.jpg`, f2); await sleep(400);
+      let prompt = "Recreate this exact shot: same framing, subject, pose, lighting and colors as the first frame, moving naturally to match the last frame; no text, no music.";
+      let vi = "";
+      if (hasAI()) { try { const j = await scenePrompt(src, a, span); if (j?.prompt) { prompt = String(j.prompt).trim(); vi = j.vi || ""; } } catch {} }
+      out.push({ nn, a, e, len: [4, 6, 8].find(x => x >= span - 0.3) || 8, prompt, vi });
+    }
+    const txt = `BỘ CẢNH CHO VEO 3 (Flow → Frames to Video) – từ video ${src.name}\n\n` + out.map(x => `CẢNH ${x.nn}  (giây ${x.a.toFixed(1)}–${x.e.toFixed(1)}, chọn độ dài ${x.len}s)\nKhung đầu: ${base}_canh${x.nn}_dau.jpg   Khung cuối: ${base}_canh${x.nn}_cuoi.jpg\n${x.vi ? "Nội dung: " + x.vi + "\n" : ""}Prompt: ${x.prompt}\n`).join("\n");
+    downloadBlob(`${base}_prompt-veo.txt`, new Blob([txt], { type: "text/plain;charset=utf-8" }));
+    o.innerHTML = `<p class="hint small">Tách được <b>${out.length} cảnh</b>. Đã tải về thư mục Tải xuống: 2 ảnh cho mỗi cảnh và file <b>${esc(base)}_prompt-veo.txt</b>. Nếu trình duyệt hỏi “cho phép tải nhiều file”, bấm Cho phép.</p>
+      ${out.map(x => `<div class="sw-part"><h5>Cảnh ${x.nn} · giây ${x.a.toFixed(1).replace(".", ",")}–${x.e.toFixed(1).replace(".", ",")} · chọn ${x.len}s</h5>${x.vi ? `<p class="sc">${esc(x.vi)}</p>` : ""}<p style="font-size:12px">${esc(x.prompt)}</p><button class="btn sm" type="button" data-veocp="${x.nn}">Copy prompt cảnh ${x.nn}</button></div>`).join("")}
+      <ol><li>Mở <b>Flow</b>, mỗi cảnh chọn <b>Frames to Video</b>, mẫu <b>Veo 3.1 Quality</b>, khổ 9:16, độ dài như ghi ở trên.</li><li>Thả ảnh <b>…_dau</b> và <b>…_cuoi</b> của cảnh đó vào khung đầu / khung cuối, dán prompt cảnh đó, bấm tạo.</li><li>Tải hết video về, thả vào Source rồi mở <b>Trình chỉnh sửa</b> xếp theo thứ tự cảnh 01, 02… và ghép giọng đọc.</li></ol>`;
+    o.querySelectorAll("[data-veocp]").forEach(btn => btn.onclick = () => { const x = out.find(y => y.nn === btn.dataset.veocp); navigator.clipboard?.writeText(x.prompt).then(() => btn.textContent = "Đã copy ✓"); });
+  } catch (e) { say(e.message || String(e)); }
+  b.disabled = false;
+};
+const ENH = {
+  sharp: { name: "Topaz Upscale (Proteus)", path: "topaz/upscale/video/precision", price: (dur, outH) => (outH > 1080 ? 0.05 : 0.02) * dur,
+    note: "Giữ nguyên 100% chuyển động và nội dung, chỉ làm nét, khử nhiễu, bớt vỡ hình. Video dưới 1080p được phóng lên gấp đôi." },
+  pretty: { name: "Kling O1 Edit", path: "fal-ai/kling-video/o1/video-to-video/edit", price: dur => 0.168 * dur,
+    note: "Giữ nguyên chuyển động, góc máy, người và vật; AI chỉnh ánh sáng đẹp hơn, màu tươi tự nhiên, chi tiết rõ hơn. Có thể khác rất nhẹ ở chi tiết nhỏ. Đoạn 3–10 giây, cạnh ngắn của video gốc từ 720px." }
+};
+async function genClipPrompt(dur) {   // AI xem 3 khung hình của cảnh gốc → mô tả chuyển động để tạo cảnh y hệt
+  const src = GEN.clip, t0 = +GEN.clipT, span = Math.min(dur, Math.max(0.5, (src.duration || dur) - t0));
+  const shots = []; for (const k of [0, 0.5, 1]) shots.push(await cvBlob(await genGrab(src, t0 + span * k)));
+  const j = await aiJSON(`Bạn viết prompt cho mô hình AI tạo video từ ảnh (Kling/Veo/Seedance/Hailuo). 3 ảnh đính kèm là khung hình đầu, giữa và cuối của một cảnh do người dùng tự quay (cảnh dài ${span.toFixed(1)} giây). Ảnh đầu sẽ là khung hình bắt đầu của video mới.
+Mục tiêu: video mới phải trông Y HỆT cảnh gốc để dựng nối vào: giữ nguyên góc máy, khoảng cách, bố cục, người/vật, tư thế, ánh sáng, màu; chuyển động phải giống cảnh gốc (ai/cái gì di chuyển, hướng, tốc độ, máy quay đứng yên hay di chuyển thế nào).
+Viết 1 prompt tiếng Anh 40-70 từ, chỉ mô tả chuyển động và việc giữ nguyên khung cảnh, không thêm vật mới, không chữ trên hình, không đổi góc máy nếu cảnh gốc không đổi.
+Chỉ trả JSON: {"prompt":"...","cam":"static|push in|pull out|pan left|pan right|tilt up|tilt down|handheld","vi":"tóm tắt tiếng Việt 1 câu"}`, { images: shots });
+  return j;
+}
+function openGen() { genImgs(); genClips(); genOpts(); $("#genSt").textContent = ""; genDlg.showModal(); }
+$("#genEnhLen").addEventListener("input", () => genOpts());
 genDlg.addEventListener("change", e => { if (e.target.id === "genAr") e.target.dataset.touched = "1"; if (e.target.id !== "genImgIn") genOpts(); });
 $("#genClose").onclick = () => genDlg.close();
 genDlg.addEventListener("click", e => { if (e.target === genDlg) genDlg.close(); });
@@ -5536,20 +5956,61 @@ $("#genGo").onclick = async () => {
   if (M.prov === "mm" && !mmKey()) { st.textContent = "Cần key MiniMax: bấm Kết nối, dán key rồi bấm Kiểm tra."; return; }
   if (mode === "t2v" && !prompt) { st.textContent = "Hãy viết mô tả cảnh."; return; }
   if (mode === "i2v" && !GEN.img) { st.textContent = "Hãy chọn một ảnh sản phẩm."; return; }
+  if (mode === "v2v" && !GEN.clip) { st.textContent = "Hãy chọn cảnh gốc (video bạn quay)."; return; }
+  if (mode === "enh") {
+    if (!GEN.clip) { st.textContent = "Hãy chọn cảnh gốc (video bạn quay)."; return; }
+    if (!falKey()) { st.textContent = "Cần key fal.ai: bấm Kết nối, dán key fal.ai."; return; }
+    const kind = radioVal("genEnh") || "sharp", E = ENH[kind], t0 = +GEN.clipT;
+    const L = Math.min(+$("#genEnhLen").value || 5, Math.max(0, (GEN.clip.duration || 0) - t0));
+    if (L < 3) { st.textContent = "Đoạn từ giây đã chọn tới hết video phải dài ít nhất 3 giây. Kéo thanh “Lấy dáng tại giây” lùi lại."; return; }
+    $("#genGo").disabled = true;
+    try {
+      const say = t => st.textContent = t;
+      const cut = await trimClip(GEN.clip, t0, L, say);
+      if (kind === "pretty" && Math.min(cut.w, cut.h) < 720) throw new Error(`Video gốc ${cut.w}×${cut.h} nhỏ quá cho kiểu “Đẹp hơn xíu” (cần cạnh ngắn từ 720px). Dùng kiểu “Nét hơn” trước.`);
+      const url = await falUpload(cut.blob, "canh-goc.mp4", say);
+      const wish = $("#genPrompt").value.trim();
+      const body = kind === "sharp"
+        ? { video_url: url, model: "Proteus", upscale_factor: Math.min(cut.w, cut.h) < 1080 ? 2 : 1, H264_output: true }
+        : { video_url: url, keep_audio: false, prompt: "Keep this video exactly the same: identical subjects, products, hands, motion, timing, camera angle and framing; do not add, remove or move anything. Only enhance the look: cleaner balanced lighting, richer natural colors, sharper fine detail, less noise and blur, appetizing commercial look." + (wish ? " Extra: " + wish : "") };
+      say("Đang gửi yêu cầu…");
+      const j = await fal("https://queue.fal.run/" + E.path, { method: "POST", body: JSON.stringify(body) });
+      if (!j?.request_id) throw new Error("fal.ai không trả về mã việc.");
+      const job = { prov: "fal", id: j.request_id, statusUrl: j.status_url || `https://queue.fal.run/${E.path}/requests/${j.request_id}/status`, responseUrl: j.response_url || `https://queue.fal.run/${E.path}/requests/${j.request_id}` };
+      GEN.jobs.unshift({ ...job, label: ((kind === "sharp" ? "Nét hơn: " : "Đẹp hơn: ") + GEN.clip.name + " @" + t0.toFixed(1) + "s").slice(0, 80), model: E.name, st: "run", at: Date.now() });
+      genSave(); genRender(); genPoll();
+      say("Đã gửi. Bạn đóng hộp này và làm việc khác được, video xong sẽ tự vào Source.");
+    } catch (e) { st.textContent = e.message || String(e); }
+    $("#genGo").disabled = false; return;
+  }
   $("#genGo").disabled = true; st.textContent = "Đang gửi yêu cầu…";
   try {
-    const img = mode === "i2v" ? await imgToDataUrl(GEN.img) : null;
-    const label = (prompt || "Cảnh từ ảnh " + (GEN.imgName || "")).slice(0, 80);
+    let img = mode === "i2v" ? await imgToDataUrl(GEN.img) : null;
+    let label = (prompt || "Cảnh từ ảnh " + (GEN.imgName || "")).slice(0, 80);
+    let cam2 = cam;
+    if (mode === "v2v") {
+      const fr = await genGrab(GEN.clip, +GEN.clipT);
+      if (Math.min(fr.width, fr.height) < 300) throw new Error("Video gốc nét quá thấp (cạnh ngắn dưới 300px).");
+      img = fr.toDataURL("image/jpeg", 0.9);
+      if (!prompt && $("#genClipAuto").checked && hasAI()) {
+        st.textContent = "AI đang xem cảnh gốc để tả chuyển động…";
+        try { const j = await genClipPrompt(dur); if (j?.prompt) { prompt = String(j.prompt).trim().replace(/\.+$/, ""); if (j.vi) label = ("Giống " + GEN.clip.name + ": " + j.vi).slice(0, 80); if (!cam2 && j.cam) cam2 = { static: "static locked-off shot", "push in": "slow push in toward the product", "pull out": "slow pull out", "pan left": "smooth pan left", "pan right": "smooth pan right", "tilt up": "tilt up", "tilt down": "tilt down", handheld: "handheld tracking shot" }[j.cam] || ""; } } catch {}
+      }
+      if (!prompt) prompt = "Recreate this exact shot: keep the same framing, camera distance, subject, pose, lighting and colors as the first frame; continue the same natural movement smoothly; no new objects, no text.";
+      if (!/^Giống /.test(label)) label = ("Cảnh giống " + GEN.clip.name + " @" + (+GEN.clipT).toFixed(1) + "s").slice(0, 80);
+      st.textContent = "Đang gửi yêu cầu…";
+    }
+    const apiMode = mode === "t2v" ? "t2v" : "i2v";
     let job;
     if (M.prov === "fal") {
-      if (cam) prompt = (prompt ? prompt + ". " : "") + "Camera: " + cam + ".";
-      const body = M.body(mode, { img, prompt, dur, res, ar });
+      if (cam2) prompt = (prompt ? prompt.replace(/\.+$/, "") + ". " : "") + "Camera: " + cam2 + ".";
+      const body = M.body(apiMode, { img, prompt, dur, res, ar });
       Object.keys(body).forEach(k => body[k] === undefined && delete body[k]);
-      const j = await fal("https://queue.fal.run/" + M[mode], { method: "POST", body: JSON.stringify(body) });
+      const j = await fal("https://queue.fal.run/" + M[apiMode], { method: "POST", body: JSON.stringify(body) });
       if (!j?.request_id) throw new Error("fal.ai không trả về mã việc.");
-      job = { prov: "fal", id: j.request_id, statusUrl: j.status_url || `https://queue.fal.run/${M[mode]}/requests/${j.request_id}/status`, responseUrl: j.response_url || `https://queue.fal.run/${M[mode]}/requests/${j.request_id}` };
+      job = { prov: "fal", id: j.request_id, statusUrl: j.status_url || `https://queue.fal.run/${M[apiMode]}/requests/${j.request_id}/status`, responseUrl: j.response_url || `https://queue.fal.run/${M[apiMode]}/requests/${j.request_id}` };
     } else {
-      if (cam && MM_CAM[cam]) prompt = (prompt ? prompt + " " : "") + `[${MM_CAM[cam]}]`;
+      if (cam2 && MM_CAM[cam2]) prompt = (prompt ? prompt + " " : "") + `[${MM_CAM[cam2]}]`;
       const body = { model: M.model, duration: dur, resolution: res, prompt_optimizer: true };
       if (prompt) body.prompt = prompt; if (img) body.first_frame_image = img;
       const j = await mm("/v1/video_generation", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }, 2);
