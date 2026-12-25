@@ -6,7 +6,7 @@
 <title>Dựng video bán hàng</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Montserrat:wght@600;800&family=Baloo+2:wght@600;800&family=Roboto+Slab:wght@600;800&family=Lobster&family=Pacifico&family=Dancing+Script:wght@700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Montserrat:wght@600;800&family=Baloo+2:wght@600;800&family=Roboto+Slab:wght@600;800&family=Lobster&family=Pacifico&family=Dancing+Script:wght@700&family=JetBrains+Mono:wght@500&family=Anton&family=Oswald:wght@600;700&family=Paytone+One&family=Chakra+Petch:wght@600;700&family=Nunito:wght@800;900&family=Patrick+Hand&family=Pattaya&family=Lexend:wght@600;800&display=swap" rel="stylesheet">
 <style>
 :root{
   /* Giao diện tối, điểm nhấn tím. Bố cục: thanh trên cùng, menu bên trái, nội dung 2 cột. */
@@ -644,6 +644,7 @@ i.pf{cursor:default;padding:1px 8px}
 #genEnhBox .seg label{font-size:12px}
 .genveo{margin:8px 0}.genveo textarea{width:100%;min-height:90px;margin-top:6px}.genveo ol{margin:6px 0 0 18px;padding:0;font-size:12px}
 .swimgs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.swimgs img{width:56px;height:56px;object-fit:cover;border-radius:6px}
+.txpre{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:4px}.txpre button{border:1px solid #444;border-radius:8px;padding:6px 4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:52px}.txpre b{font-size:18px;line-height:1}.txpre span{font:500 9.5px/1.2 "Be Vietnam Pro",sans-serif;color:inherit;text-shadow:none;opacity:.85;text-align:center}.txpre button:hover{outline:2px solid #A78BFA}
 </style>
 </head>
 <body>
@@ -2914,7 +2915,33 @@ function composeTransition(ctx, W, H, type, p, prev, cur, haveCur) {
 }
 const TRANS = { none: "Không", dissolve: "Hòa tan", black: "Mờ qua đen", white: "Chớp trắng", slideleft: "Trượt ngang", slideup: "Trượt lên", wipe: "Quét ngang", zoom: "Phóng to" };
 const MOTIONS = { none: "Không", auto: "Zoom nhẹ tự động", zoomin: "Zoom vào", zoomout: "Zoom ra", panlr: "Lia trái → phải", panrl: "Lia phải → trái", panud: "Lia trên → dưới", shake: "Rung nhẹ" };
-const FONTS = ["Be Vietnam Pro", "Montserrat", "Baloo 2", "Roboto Slab", "Lobster", "Pacifico", "Dancing Script"];
+const FONTS = ["Be Vietnam Pro", "Montserrat", "Baloo 2", "Roboto Slab", "Lobster", "Pacifico", "Dancing Script", "Anton", "Oswald", "Paytone One", "Chakra Petch", "Nunito", "Patrick Hand", "Pattaya", "Lexend"];
+/* mẫu chữ kiểu TikTok: bấm là áp font + màu + kiểu + hiệu ứng */
+const TXT_PRESETS = [
+  { n: "TikTok cổ điển", font: "Be Vietnam Pro", color: "#FFFFFF", style: "outline", strokeColor: "#000000", bold: true },
+  { n: "Vàng viền đen", font: "Montserrat", color: "#FFE600", style: "outline", strokeColor: "#000000", bold: true, animIn: "pop" },
+  { n: "Nền trắng", font: "Be Vietnam Pro", color: "#111111", style: "box", boxColor: "#FFFFFF", bold: true },
+  { n: "Nền đen mờ", font: "Be Vietnam Pro", color: "#FFFFFF", style: "box", boxColor: "rgba(0,0,0,.62)", bold: true },
+  { n: "Highlight vàng", font: "Lexend", color: "#111111", style: "box", boxColor: "#FFD400", bold: true, animIn: "pop" },
+  { n: "Sale đỏ", font: "Paytone One", color: "#FFFFFF", style: "box", boxColor: "#E11D48", bold: true, animIn: "pop" },
+  { n: "Neon hồng", font: "Nunito", color: "#FFFFFF", style: "neon", glowColor: "#FF2E9A", bold: true, animIn: "fade" },
+  { n: "Neon xanh", font: "Chakra Petch", color: "#E8FFFF", style: "neon", glowColor: "#00E5FF", bold: true, animIn: "fade" },
+  { n: "3D đỏ", font: "Anton", color: "#FFFFFF", style: "3d", depthColor: "#E11D48", bold: false, animIn: "pop" },
+  { n: "3D xanh", font: "Paytone One", color: "#FFE600", style: "3d", depthColor: "#1D4ED8", bold: false, animIn: "pop" },
+  { n: "Tiêu đề Anton", font: "Anton", color: "#FFFFFF", style: "outline", strokeColor: "#000000", bold: false, animIn: "slideup" },
+  { n: "Đỏ viền trắng", font: "Oswald", color: "#FF3B30", style: "outline", strokeColor: "#FFFFFF", bold: true },
+  { n: "Viết tay", font: "Patrick Hand", color: "#FFFFFF", style: "shadow", bold: false, animIn: "type" },
+  { n: "Mềm mại", font: "Pattaya", color: "#FFF4C2", style: "outline", strokeColor: "#5B2C06", bold: false, animIn: "fade" },
+  { n: "Pastel tím", font: "Nunito", color: "#FFFFFF", style: "box", boxColor: "#8B5CF6", bold: true },
+  { n: "Karaoke vàng", font: "Be Vietnam Pro", color: "#FFFFFF", style: "outline", strokeColor: "#000000", bold: true, hlColor: "#FFE600" },
+  { n: "Karaoke xanh lá", font: "Montserrat", color: "#FFFFFF", style: "outline", strokeColor: "#000000", bold: true, hlColor: "#39FF14" },
+  { n: "Đen viền vàng", font: "Paytone One", color: "#111111", style: "outline", strokeColor: "#FFE600", bold: false }
+];
+const TXT_KEYS = ["font", "color", "style", "strokeColor", "boxColor", "glowColor", "depthColor", "bold", "hlColor", "animIn"];
+function toHex(c) { if (/^#[0-9a-f]{6}$/i.test(c || "")) return c; const m = String(c || "").match(/\d+(\.\d+)?/g); if (!m || m.length < 3) return "#000000"; return "#" + m.slice(0, 3).map(v => Math.round(+v).toString(16).padStart(2, "0")).join(""); }
+function applyTxtPreset(x, P) { for (const k of TXT_KEYS) { if (k === "hlColor" && !x.auto) continue; if (k in P) x[k] = P[k]; else if (k !== "animIn" && k !== "font" && k !== "color" && k !== "style" && k !== "bold") delete x[k]; } if (x.auto && !("hlColor" in P)) delete x.hlColor; }
+function txtPresetCss(P) { const sh = P.style === "outline" ? `-2px -2px 0 ${P.strokeColor},2px -2px 0 ${P.strokeColor},-2px 2px 0 ${P.strokeColor},2px 2px 0 ${P.strokeColor}` : P.style === "neon" ? `0 0 6px ${P.glowColor},0 0 12px ${P.glowColor}` : P.style === "3d" ? `3px 3px 0 ${P.depthColor}` : P.style === "shadow" ? "0 2px 6px rgba(0,0,0,.8)" : "none";
+  return `font-family:'${P.font}',sans-serif;font-weight:${P.bold ? 800 : 400};color:${P.color};text-shadow:${sh};background:${P.style === "box" ? P.boxColor : "#3a3a48"}`; }
 async function loadFonts(texts) { const set = new Set(["Be Vietnam Pro", ...texts.map(x => x.font || "Be Vietnam Pro")]); await Promise.all([...set].map(f => document.fonts.load(`800 40px "${f}"`).catch(() => {}))); }
 
 function wrapText(ctx, text, maxW) {
@@ -2959,6 +2986,8 @@ function drawTexts(ctx, W, H, t, texts) {
       if (x.style === "box") { const w = ctx.measureText(ln).width + fs * 0.7; ctx.fillStyle = x.boxColor || "rgba(0,0,0,.62)"; ctx.beginPath(); ctx.roundRect(cx - w / 2, y - lh / 2, w, lh, fs * 0.22); ctx.fill(); }
       if (x.style === "outline") { ctx.lineJoin = "round"; ctx.lineWidth = Math.max(2, fs * 0.17); ctx.strokeStyle = x.strokeColor || "#000"; ctx.strokeText(ln, cx, y); }
       if (x.style === "shadow") { ctx.shadowColor = "rgba(0,0,0,.75)"; ctx.shadowBlur = fs * 0.25; ctx.shadowOffsetY = fs * 0.06; }
+      if (x.style === "neon") { ctx.shadowColor = x.glowColor || "#FF2E9A"; ctx.shadowBlur = fs * 0.5; ctx.fillStyle = x.glowColor || "#FF2E9A"; ctx.fillText(ln, cx, y); ctx.shadowBlur = fs * 0.22; }
+      if (x.style === "3d") { const d = Math.max(3, fs * 0.13), st = Math.max(1, d / 8); ctx.lineJoin = "round"; ctx.fillStyle = ctx.strokeStyle = x.depthColor || "#E11D48"; ctx.lineWidth = Math.max(2, fs * 0.08); for (let k = d; k > 0; k -= st) { ctx.strokeText(ln, cx + k, y + k); ctx.fillText(ln, cx + k, y + k); } ctx.strokeStyle = "#000"; ctx.lineWidth = Math.max(2, fs * 0.06); ctx.strokeText(ln, cx, y); }
       if (x.hlColor && x.words?.length && x.animIn !== "type") {   // tô màu chữ đã đọc
         const ws = ln.split(" "), sp = ctx.measureText(" ").width; let px = cx - ctx.measureText(ln).width / 2; ctx.textAlign = "left";
         ws.forEach(w => { const wt = x.words[wi++]; ctx.fillStyle = wt != null && t >= wt ? x.hlColor : x.color; ctx.fillText(w, px, y); px += ctx.measureText(w).width + sp; });
@@ -6415,7 +6444,7 @@ function renderMultiProps(P) {
     <div class="ed-hint">${[nC.length && nC.length + " clip", nT.length && nT.length + " chữ/phụ đề", nM.length && nM.length + " nhạc"].filter(Boolean).join(" · ")}. Kéo một mục để dời cả nhóm (chữ và nhạc), bấm Delete để xóa hết. Giữ Ctrl/Shift + bấm để thêm/bớt từng mục.</div>
     ${nT.length ? `<label class="ed-field">Màu chữ<input type="color" id="mColor" value="${esc(t0.color || "#FFFFFF")}"></label>
       <label class="ed-field">Cỡ chữ<input type="range" id="mSize" min="2" max="16" step="0.2" value="${t0.size || 6}"><span class="ed-val" id="mSizeV">${(+t0.size || 6).toFixed(1)}</span></label>
-      <label class="ed-field">Kiểu chữ<select id="mStyle"><option value="">— giữ nguyên —</option><option value="outline">Chữ trắng viền đen</option><option value="box">Chữ nền đen</option><option value="shadow">Đổ bóng</option><option value="none">Không viền</option></select></label>
+      <label class="ed-field">Kiểu chữ<select id="mStyle"><option value="">— giữ nguyên —</option><option value="outline">Chữ trắng viền đen</option><option value="box">Chữ nền đen</option><option value="shadow">Đổ bóng</option><option value="neon">Phát sáng neon</option><option value="3d">Nổi 3D</option><option value="none">Không viền</option></select></label>
       <label class="ed-field">Vị trí dọc<input type="range" id="mY" min="5" max="95" step="1" value="${t0.y ?? 68}"></label>` : ""}
     ${nM.length ? `<label class="ed-field">Âm lượng nhạc<input type="range" id="mVol" min="0" max="1" step="0.01" value="${nM[0].item.vol ?? 0.22}"></label>` : ""}
     <div class="ed-row2"><button class="edbtn" id="mDel" type="button">🗑 Xóa ${L.length} mục</button><button class="edbtn" id="mNone" type="button">Bỏ chọn</button></div>`;
@@ -6514,6 +6543,7 @@ function renderProps() {
     const x = s.item;
     P.innerHTML = `<h3><i style="background:var(--e-text)"></i>Chữ${x.auto ? " (phụ đề)" : ""}</h3>
       <label class="ed-field">Nội dung<textarea id="pText">${esc(x.text)}</textarea></label>
+      <div class="ed-field">Mẫu chữ<div class="txpre">${TXT_PRESETS.map((P, i) => `<button type="button" data-txp="${i}" title="${esc(P.n)}" style="${txtPresetCss(P)}"><b>Aa</b><span>${esc(P.n)}</span></button>`).join("")}</div></div>
       <div class="ed-two">
         <label class="ed-field">Bắt đầu (giây)<input type="number" id="pT0" step="0.1" min="0" value="${x.t0.toFixed(2)}"></label>
         <label class="ed-field">Kết thúc (giây)<input type="number" id="pT1" step="0.1" min="0" value="${x.t1.toFixed(2)}"></label>
@@ -6525,8 +6555,10 @@ function renderProps() {
       <button class="edbtn" id="pCenter" type="button">⊕ Đưa về giữa ngang</button>
       <div class="ed-two">
         <label class="ed-field">Màu chữ<input type="color" id="pColor" value="${x.color}"></label>
-        <label class="ed-field">Kiểu<select id="pStyle"><option value="outline"${x.style === "outline" ? " selected" : ""}>Viền đen</option><option value="box"${x.style === "box" ? " selected" : ""}>Nền đen</option><option value="shadow"${x.style === "shadow" ? " selected" : ""}>Đổ bóng</option><option value="none"${x.style === "none" ? " selected" : ""}>Không viền</option></select></label>
+        <label class="ed-field">Kiểu<select id="pStyle"><option value="outline"${x.style === "outline" ? " selected" : ""}>Viền đen</option><option value="box"${x.style === "box" ? " selected" : ""}>Nền đen</option><option value="shadow"${x.style === "shadow" ? " selected" : ""}>Đổ bóng</option><option value="neon"${x.style === "neon" ? " selected" : ""}>Phát sáng neon</option><option value="3d"${x.style === "3d" ? " selected" : ""}>Nổi 3D</option><option value="none"${x.style === "none" ? " selected" : ""}>Không viền</option></select></label>
       </div>
+      ${["outline", "box", "neon", "3d"].includes(x.style) ? `<label class="ed-field">${{ outline: "Màu viền", box: "Màu nền", neon: "Màu phát sáng", "3d": "Màu khối 3D" }[x.style]}<input type="color" id="pAcc" value="${esc(toHex({ outline: x.strokeColor || "#000000", box: x.boxColor || "#000000", neon: x.glowColor || "#FF2E9A", "3d": x.depthColor || "#E11D48" }[x.style]))}"></label>` : ""}
+      ${x.auto ? `<label class="ed-check"><input type="checkbox" id="pHlOn"${x.hlColor ? " checked" : ""}> Tô màu chữ đang đọc (karaoke)</label>${x.hlColor ? `<label class="ed-field">Màu chữ đang đọc<input type="color" id="pHl" value="${esc(toHex(x.hlColor))}"></label>` : ""}` : ""}
       <label class="ed-field">Font chữ<select id="pFont">${FONTS.map(f => `<option value="${f}"${(x.font || "Be Vietnam Pro") === f ? " selected" : ""}>${f}</option>`).join("")}</select></label>
       <label class="ed-check"><input type="checkbox" id="pBold"${x.bold ? " checked" : ""}> Chữ đậm</label>
       <div class="ed-two">
@@ -6543,7 +6575,11 @@ function renderProps() {
     live("pX", el => { x.x = +el.value; el.nextElementSibling.textContent = x.x + "%"; if (x.auto) syncSubsPos(x); });
     $("#pCenter").onclick = () => { pushUndo(); x.x = 50; if (x.auto) syncSubsPos(x); renderProps(); edStill(); };
     live("pColor", el => { x.color = el.value; });
-    $("#pStyle").onchange = e => { pushUndo(); x.style = e.target.value; edStill(); };
+    $("#pStyle").onchange = e => { pushUndo(); x.style = e.target.value; renderProps(); edStill(); };
+    P.querySelectorAll("[data-txp]").forEach(b => b.onclick = () => { pushUndo(); applyTxtPreset(x, TXT_PRESETS[+b.dataset.txp]); if (x.auto) { const k = TXT_PRESETS[+b.dataset.txp]; EDIT.texts.filter(t => t.auto && t !== x).forEach(t => applyTxtPreset(t, k)); } renderProps(); renderTL(); edStill(); });
+    if ($("#pAcc")) live("pAcc", el => { const k = { outline: "strokeColor", box: "boxColor", neon: "glowColor", "3d": "depthColor" }[x.style]; x[k] = el.value; if (x.auto) EDIT.texts.filter(t => t.auto).forEach(t => { if (t.style === x.style) t[k] = el.value; }); });
+    if ($("#pHlOn")) $("#pHlOn").onchange = e => { pushUndo(); const v = e.target.checked ? (x.hlColor || "#FFE600") : null; EDIT.texts.filter(t => t.auto).forEach(t => { if (v) t.hlColor = v; else delete t.hlColor; }); renderProps(); edStill(); };
+    if ($("#pHl")) live("pHl", el => { EDIT.texts.filter(t => t.auto).forEach(t => t.hlColor = el.value); });
     $("#pBold").onchange = e => { pushUndo(); x.bold = e.target.checked; edStill(); };
     $("#pFont").onchange = async e => { pushUndo(); x.font = e.target.value; await loadFonts([x]); edStill(); };
     $("#pAin").onchange = e => { pushUndo(); x.animIn = e.target.value; edStill(); };
@@ -6551,7 +6587,7 @@ function renderProps() {
     $("#pTts").onclick = () => ttsText(x);
     $("#pT0").onchange = e => { pushUndo(); x.t0 = clamp(+e.target.value || 0, 0, x.t1 - 0.1); edRender(); };
     $("#pT1").onchange = e => { pushUndo(); x.t1 = Math.max(x.t0 + 0.1, +e.target.value || 0); edRender(); };
-    if ($("#pApplyAll")) $("#pApplyAll").onclick = () => { pushUndo(); EDIT.texts.filter(t => t.auto).forEach(t => Object.assign(t, { size: x.size, y: x.y, x: x.x ?? 50, color: x.color, style: x.style, bold: x.bold, font: x.font, animIn: x.animIn, animOut: x.animOut })); edRender(); };
+    if ($("#pApplyAll")) $("#pApplyAll").onclick = () => { pushUndo(); EDIT.texts.filter(t => t.auto).forEach(t => Object.assign(t, { size: x.size, y: x.y, x: x.x ?? 50, color: x.color, style: x.style, bold: x.bold, font: x.font, animIn: x.animIn, animOut: x.animOut, strokeColor: x.strokeColor, boxColor: x.boxColor, glowColor: x.glowColor, depthColor: x.depthColor })); edRender(); };
     $("#pSplit").onclick = edSplit; $("#pDel").onclick = edDelete;
   } else if (s.kind === "music") {
     const m = s.item, M = MUSIC.get(m.mid);
