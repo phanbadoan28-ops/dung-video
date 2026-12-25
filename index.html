@@ -1240,7 +1240,7 @@ Bấm vào giỏ hàng để đặt ngay nhé!</textarea>
             <div class="sliders">
               <label class="sl">Tốc độ đọc<input type="range" id="mmSpeed" min="0.7" max="1.5" step="0.05" value="1.05"><span id="mmSpeedV"></span></label>
               <label class="sl">Cách đọc<select id="mmJoin" class="inp"><option value="flow">Liền mạch cả bài (tự nhiên, không khựng)</option><option value="each">Từng câu riêng (kiểu cũ)</option></select></label>
-              <label class="sl">Nghỉ giữa các câu<input type="range" id="mmGap" min="0" max="1" step="0.05" value="0.25"><span id="mmGapV"></span></label>
+              <label class="sl">Ngắt ở chỗ chuyển câu<input type="range" id="mmGap" min="0.05" max="0.8" step="0.05" value="0.15"><span id="mmGapV"></span></label>
             </div>
             <div class="field"><span>Cảm xúc</span>
               <select id="mmEmotion" class="inp">
@@ -1694,6 +1694,7 @@ $("#btnMMAddId").onclick = () => {
   loadMMVoices(id).then(() => { $("#mmVoice").value = id; LS.set("dv_mmvoice", id); $("#mmStatus").textContent = "Đã thêm giọng " + id + ". Bấm Nghe thử để kiểm tra."; refresh(); }).catch(e => { $("#mmStatus").textContent = e.message; });
 };
 $("#btnMMVoices").onclick = () => loadMMVoices().then(refresh).catch(e => { $("#mmStatus").textContent = e.message; });
+try { if (!LS.get("dv_mmGap_v2")) { if (LS.get("dv_mmGap") === "0.25" || +LS.get("dv_mmGap") > 0.8) LS.set("dv_mmGap", "0.15"); LS.set("dv_mmGap_v2", "1"); } } catch {}
 [["mmSpeed", "×"], ["mmGap", " giây"]].forEach(([id, unit]) => { const r = $("#" + id), sv = LS.get("dv_" + id); if (sv) r.value = sv; const f = () => { $("#" + id + "V").textContent = (+r.value).toFixed(2) + unit; LS.set("dv_" + id, r.value); }; r.addEventListener("input", f); f(); });
 ["mmModel", "mmEmotion", "mmJoin"].forEach(id => { const sv = LS.get("dv_" + id); if (sv != null) $("#" + id).value = sv; $("#" + id).addEventListener("change", () => LS.set("dv_" + id, $("#" + id).value)); });
 function encodeWav(out, sr) {
@@ -1749,9 +1750,20 @@ function mmSilences(pcm, sr, minLen) {   // các đoạn lặng dài ≥ minLen 
   return out;
 }
 function mmEdges(pcm, sr) { const s = mmSilences(pcm, sr, 0.005); let a = 0, b = pcm.length / sr; if (s.length && s[0][0] < 0.02) a = Math.max(0, s[0][1] - 0.04); if (s.length && Math.abs(s[s.length - 1][1] - b) < 0.02) b = Math.min(b, s[s.length - 1][0] + 0.06); return [a, b]; }
+function mmSqueeze(pcm, sr, keep) {   // rút mọi khoảng lặng dài hơn "keep" giây về đúng "keep" (ngắt tự nhiên như nói chuyện)
+  const sil = mmSilences(pcm, sr, keep + 0.04), cuts = [];
+  for (const [a, b] of sil) { const h = keep / 2; if (a < 0.02 || b > pcm.length / sr - 0.02) continue; cuts.push([a + h, b - h]); }
+  if (!cuts.length) return { pcm, map: t => t };
+  const parts = []; let p = 0, rm = 0; const table = [];
+  for (const [x, y] of cuts) { const xs = Math.round(x * sr), ys = Math.round(y * sr); parts.push(pcm.subarray(Math.round(p * sr), xs)); table.push([x, y, rm]); rm += y - x; p = y; }
+  parts.push(pcm.subarray(Math.round(p * sr)));
+  const out = new Float32Array(parts.reduce((n, q) => n + q.length, 0)); let o = 0; for (const q of parts) { out.set(q, o); o += q.length; }
+  const map = t => { let r = 0; for (const [x, y, before] of table) { if (t >= y) r = before + (y - x); else if (t > x) return x - before; else break; } return t - r; };
+  return { pcm: out, map };
+}
 function mmFade(p, sr) { const f = Math.min(Math.round(sr * 0.008), p.length >> 1); for (let i = 0; i < f; i++) { const g = i / f; p[i] *= g; p[p.length - 1 - i] *= g; } return p; }
 async function mmSynthFlow(sents, say) {
-  const sr = 24000, pause = Math.max(0.05, Math.min(2, +$("#mmGap").value || 0.25)), mk = ` <#${pause.toFixed(2)}#> `;
+  const sr = 24000, pause = Math.max(0.05, Math.min(0.8, +$("#mmGap").value || 0.15)), mk = " ";
   const chunks = []; let cur = [];
   for (const s of sents) { if (cur.length && (cur.join(" ").length + s.length > 1400)) { chunks.push(cur); cur = []; } cur.push(s); }
   if (cur.length) chunks.push(cur);
@@ -1774,13 +1786,15 @@ async function mmSynthFlow(sents, say) {
       if (T.some(([a, b]) => a == null || b == null || b <= a)) T = null;
     }
     if (!T) {   // không có phụ đề → dò khoảng lặng do dấu nghỉ tạo ra, chọn chỗ gần vị trí dự đoán theo số chữ
-      const sil = mmSilences(pcm, sr, Math.min(0.12, pause * 0.6)), [a0, b0] = mmEdges(pcm, sr), L = ch.reduce((x, s) => x + s.length, 0);
+      const sil = mmSilences(pcm, sr, 0.08), [a0, b0] = mmEdges(pcm, sr), L = ch.reduce((x, s) => x + s.length, 0);
       const cuts = []; let acc = 0, used = new Set();
       for (let k = 0; k < n - 1; k++) { acc += ch[k].length; const want = a0 + (b0 - a0) * acc / L; let best = -1, bd = 1e9; sil.forEach((z, zi) => { if (used.has(zi)) return; const m = (z[0] + z[1]) / 2, d = Math.abs(m - want) - (z[1] - z[0]) * 0.5; if (m > (cuts.length ? cuts[cuts.length - 1][1] : a0) && d < bd) { bd = d; best = zi; } }); if (best < 0) { cuts.push([want, want]); } else { used.add(best); cuts.push(sil[best]); } }
       T = ch.map((_, k) => [k ? cuts[k - 1][1] : a0, k < n - 1 ? cuts[k][0] : b0]);
     }
     const [ea, eb] = mmEdges(pcm, sr), a = Math.min(ea, T[0][0]), b = Math.max(eb, T[n - 1][1]);
-    pieces.push({ pcm: mmFade(pcm.slice(Math.round(a * sr), Math.round(Math.min(D, b) * sr)), sr), T: T.map(([x, y]) => [Math.max(0, x - a), Math.max(0, y - a)]) });
+    const seg = pcm.slice(Math.round(a * sr), Math.round(Math.min(D, b) * sr)), T0 = T.map(([x, y]) => [Math.max(0, x - a), Math.max(0, y - a)]);
+    const z = mmSqueeze(seg, sr, pause);
+    pieces.push({ pcm: mmFade(z.pcm, sr), T: T0.map(([x, y]) => [z.map(x), z.map(y)]) });
   });
   const lead = Math.round(0.15 * sr), gap = Math.round(pause * sr), tail = Math.round(0.4 * sr);
   const total = lead + pieces.reduce((x, p) => x + p.pcm.length, 0) + gap * (pieces.length - 1) + tail;
